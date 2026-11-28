@@ -1,5 +1,10 @@
 # ANRE Trainer | ACTIVE_HANDOFF
 
+**CKPT-456 | MC-006 in progress**
+
+309/582 complete; 582 explanations, 446 sources, 137 partial contexts, 125 general missing sources, 11 diagram-specific. 15 changed records, 9 newly complete, 3 new partial sources. Original I7 recovered SHA256 99389c372d898dea067b80a93e1998f93a1b03302812e478de327ff2013d90b7. Private candidate SHA256 a8546b498577ba3b093f84155fc38a2a50e01445b610417b17c3e9e668aa3d34. Chromium 15/15 PASS; scoring smoke PASS; 582 original fields preserved. No independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_456_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_456_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_456_MC006_BACKLOG.json). Next: only missing fields, grouped exact sources. MC-004 blocked, MC-005 waiting.
+
+
 **CKPT-455 | MC-006 in progress**
 
 300/582 complete; 582 explanations, 443 sources, 143 partial contexts, 128 general missing sources, 11 diagram-specific. 10 completed, 1 new partial source, 11/11 local Chromium PASS, all 582 original fields preserved. No independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_455_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_455_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_455_MC006_BACKLOG.json). Private candidate SHA256 d1a2d4ded6e5721d60f5fd6cba43adeacb06ab3ef332ace1ccaf0b50be5ccf59. Next: remaining fields only, recover exact owner I7 filename and group by source; MC-004 blocked, MC-005 waiting.
