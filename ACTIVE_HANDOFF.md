@@ -1,5 +1,10 @@
 # ANRE Trainer | ACTIVE_HANDOFF
 
+**CKPT-457 | MC-006 in progress**
+
+321/582 complete; 582 explanations, 449 sources, 128 partial contexts, 122 general missing sources, 11 diagram-specific. 19 changed Electrotechnics records, 12 newly complete, 3 new partial sources. Private candidate SHA256 0175e86fb9ee0a14e3dd2aaf3ddca8ebafd2a92ede44189025d983ebe24767d1. Chromium 19/19 PASS, scoring smoke PASS; 582 original records preserved by restore-only comparison. No independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_457_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_457_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_457_MC006_BACKLOG.json). Next: only missing fields, grouped exact sources; separate diagram cases. MC-004 blocked, MC-005 waiting.
+
+
 **CKPT-456 | MC-006 in progress**
 
 309/582 complete; 582 explanations, 446 sources, 137 partial contexts, 125 general missing sources, 11 diagram-specific. 15 changed records, 9 newly complete, 3 new partial sources. Original I7 recovered SHA256 99389c372d898dea067b80a93e1998f93a1b03302812e478de327ff2013d90b7. Private candidate SHA256 a8546b498577ba3b093f84155fc38a2a50e01445b610417b17c3e9e668aa3d34. Chromium 15/15 PASS; scoring smoke PASS; 582 original fields preserved. No independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_456_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_456_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_456_MC006_BACKLOG.json). Next: only missing fields, grouped exact sources. MC-004 blocked, MC-005 waiting.
