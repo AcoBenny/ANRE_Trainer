@@ -1,5 +1,9 @@
 # ANRE Trainer | ACTIVE_HANDOFF
 
+**CKPT-473 | MC-006 in progress**
+
+473/582 complete field checklists; 582 explanations, 530 sources, 57 context gaps, 41 general missing sources, 11 diagram-specific. 8 changed: 7 context closures and 1 new partial source. Private candidate SHA256 14738b8763cf0cbc87b399a56c13354c935580bd4846250f8361819d50dec25e. Chromium 8/8 PASS, scoring/mistakes PASS; 582 originals and 11 diagrams preserved. Parallel full-text; scope and PDF access caveats retained; no independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_473_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_473_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_473_MC006_BACKLOG.json). Next: only missing fields; 26 Electro, 10 legislation, 5 norms. MC-004 blocked, MC-005 waiting.
+
 **CKPT-472 | MC-006 in progress**
 
 466/582 complete field checklists; 582 explanations, 529 sources, 63 context gaps, 42 general missing sources, 11 diagram-specific. 17 changed: 14 context closures, 1 one-sided addition, 2 new partial source candidates. Private candidate SHA256 7c03baee5e0d9aedadaa7165b88ae49e25ccd6128b5e3922800cb44e2616f084. Chromium 17/17 PASS, scoring/mistakes PASS; 582 originals and 11 diagrams preserved. Parallel full-text; PDF access and scope caveats retained; no independent certification or APK/release. [Report](docs/CONSULTFORM/CKPT_472_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_472_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_472_MC006_BACKLOG.json). Next: only missing fields; 27 Electro, 10 legislation, 5 norms. MC-004 blocked, MC-005 waiting.
