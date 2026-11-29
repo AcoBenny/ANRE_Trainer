@@ -1,5 +1,9 @@
 # ANRE Trainer | ACTIVE_HANDOFF
 
+**CKPT-482 | MC-006 in progress**
+
+525/582 complete field checklists; 582 explanations, 553 sources, 28 context gaps, 18 general missing sources, 11 diagram-specific. 5 changed: 4 context closures, 1 new historical source. Private candidate SHA256 f08be69813714ef519da83d1e0eef659e0d18a583d7683c7ee19b11d5d38a832. Chromium 5/5 PASS, scoring/mistakes PASS; 582 originals and 11 diagrams preserved. Parallel full-text and ASM web fallback; supplementary-context, historical and scope limitations retained. Separate operational blocker triage; no independent certification or release. [Report](docs/CONSULTFORM/CKPT_482_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_482_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_482_MC006_BACKLOG.json) · [Triage](docs/CONSULTFORM/CKPT_482_MC006_BLOCKER_TRIAGE.json). Next: only missing fields; 10 Electro, 6 legislation, 2 norms. MC-004 blocked, MC-005 waiting.
+
 **CKPT-481 | MC-006 in progress**
 
 520/582 complete field checklists; 582 explanations, 552 sources, 32 context gaps, 19 general missing sources, 11 diagram-specific. 6 changed: 3 context closures, 3 newly sourced (historic or partial scope). Private candidate SHA256 b6e4124652623a10a285ce607cb3901f9846c43c61219f60366fff7f9ab08fdc. Chromium 6/6 PASS, scoring/mistakes PASS; 582 originals and 11 diagrams preserved. Library search, historical original editions, Parallel full-text; source-scope, paraphrase and PDF screenshot limitations retained. No new Electro/Legislation source, independent certification or release. [Report](docs/CONSULTFORM/CKPT_481_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_481_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_481_MC006_BACKLOG.json). Next: only missing fields; 10 Electro, 7 legislation, 2 norms. MC-004 blocked, MC-005 waiting.
