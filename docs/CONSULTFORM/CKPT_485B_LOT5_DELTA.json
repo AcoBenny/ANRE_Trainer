@@ -1,0 +1,61 @@
+{
+  "checkpoint": "CKPT-485B-L5",
+  "previous": "77cf8c2d3fb823d048842fc5c141827d45fbce91",
+  "inventory": "9e5c6048ad82a19f79df0d75b5fae9b62d802454",
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-165",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "anchor_sha256": "2a35fca8622976986c92f9954aa2179c950dcc5a6cf94199dc089101c14d404c",
+      "source": "811053817-Manualul-Instalatiilor-Electrice-Schneider-Electric-Complet.pdf",
+      "locator": "PDF p.255/432, H23, Declanșarea selectivă",
+      "evidence": "Private library page text and image inspected. Stored anchor matches opening sentence after normalization of legacy Romanian glyphs. Previous main-column subsection concerns cascading (filiație), not selectivity. Sidebar and figure are not preceding sentences in this subsection.",
+      "method": "private library exact page; visual and text comparison"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-248",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "anchor_sha256": "fd17595390474d31b903943c9c4a04b149367b73e52360ac7e90ffa4705be41a",
+      "source": "https://studylib.net/doc/18605489/medium-voltage-application-guide",
+      "locator": "710-12280-00A, pp.89–90, lines 5490–5516",
+      "evidence": "Exact private anchor is final phrase of final sentence of Withdrawable circuit breakers subsection. Next heading is Control methods. Historical candidate resolved using exact anchor; interlock and safe procedure limitations retained.",
+      "shared_evidence": "AUCOM-89-90",
+      "method": "exact private anchor find, not previous broad extraction"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-267",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "anchor_sha256": "fd17595390474d31b903943c9c4a04b149367b73e52360ac7e90ffa4705be41a",
+      "source": "https://studylib.net/doc/18605489/medium-voltage-application-guide",
+      "locator": "710-12280-00A, pp.89–90, lines 5490–5516",
+      "evidence": "Exact private anchor is final phrase of final sentence of Withdrawable circuit breakers subsection. Next heading is Control methods. Historical candidate resolved using exact anchor; interlock and safe procedure limitations retained.",
+      "shared_evidence": "AUCOM-89-90",
+      "method": "exact private anchor find, not previous broad extraction"
+    }
+  ],
+  "counts": {
+    "processed": 3,
+    "distinct_source_investigations": 2,
+    "new_structural_boundary": 3,
+    "new_textual_closures": 0,
+    "cumulative_boundary": 11,
+    "remaining_unresolved": 12,
+    "official_complete_unchanged": 532
+  },
+  "qa": {
+    "unique_ids": 3,
+    "duplicate_ids": 0,
+    "private_anchor_hashes_checked": true,
+    "independent_qa": "NOT_PERFORMED"
+  },
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "limitations": "AuCom public text mirror only, not publisher PDF visual verification. No application or key modification. No new evidence for remaining cases in this bounded slice.",
+  "next": "12 unresolved context IDs: L003 L004 L006 L017 L022 L032 L034 L043 L049 L071 E003 E010. Prioritize exact edition or new local source access, avoid unchanged failed routes."
+}
