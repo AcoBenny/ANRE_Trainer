@@ -1,0 +1,98 @@
+{
+  "checkpoint": "CKPT-485B-L3",
+  "inventory": "9e5c6048ad82a19f79df0d75b5fae9b62d802454",
+  "prior_lots": [
+    "3ae8f4769b833e2d2a45313e2592e251edacc41e",
+    "1d8f879a7b3969f48fdfc211e4fc03ca543a4a7c"
+  ],
+  "policy": "User approved STRUCTURAL_BOUNDARY separately from textual recovery; acceptance applies within source section, not entire document.",
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-002",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "Lot2: heading/subtitle before first paragraph; private anchor matches identified first paragraph; edition unspecified.",
+      "anchor_sha256": "7c13f031d1b5ddada571c6f5bac04a80b38a646321fc47d09407aab52494a5e0",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-010",
+      "status": "OPEN",
+      "side": "before",
+      "evidence": "Lot2 indexed abstract only; first-sentence locator not independently demonstrated by retained extract.",
+      "anchor_sha256": "2b192204594bd05075e85fb2ae53d4b1c91f97bf72f6966253073ce1065e4ef3",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-046",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "Lot2 lines 36–38: first sentence after Harmonic currents heading; partial scope retained.",
+      "anchor_sha256": "e4f98516bf7fbc2037f793a308462ee859ac1ec5ea4a0234789dfccaadb86535",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-111",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "CKPT-484 report: §5.101 opening, p.9; UK example only; visual evidence historical.",
+      "anchor_sha256": "8b62b476786aaf50653c6418a4fc1f55a01502ce198a6d8bd2a819e07aab6d49",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-215",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "evidence": "Lot2 lines 39–43 revision 29589: anchor ends final body sentence; revision link is not prose; R/X caveat retained.",
+      "anchor_sha256": "d39a996520257f4e2d4f4b4c012a4cfa11e2f6031c0822eff69cbc6cb9a47e41",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-221",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "CKPT-484 report: §5.3 opening visually confirmed p.8; AIS scope retained.",
+      "anchor_sha256": "1052f1b49d91037ac8a4d13ebe61cc4f43f82d805618c09ef9c300d2730e3aec",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-192",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "OpenStax §22.2 lines 28–31: exact private anchor is first sentence under Ferromagnets heading; no preceding section prose.",
+      "anchor_sha256": "b999d6fd3749ab9e9cb7db4d04f1b2d55683d4ada79164e1527576b08ec29cf9",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-203",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "evidence": "SKM KB 3686 lines 36–43: exact private anchor is first substantive sentence after title and UI controls; load-flow model only.",
+      "anchor_sha256": "7e6d099d81a82a0ad0bb1fd809788724b8defa8e42f311a75ced37743b65d421",
+      "text_recovered": false,
+      "independent_qa": "NOT_PERFORMED"
+    }
+  ],
+  "counts": {
+    "processed": 8,
+    "structural_boundary": 7,
+    "textual_closures": 0,
+    "unresolved_in_lot": 1,
+    "remaining_unresolved": 16,
+    "official_complete_unchanged": 532
+  },
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "limitations": "Historical evidence reused for five accepted boundary cases; current direct exact-anchor evidence for E192/E203. No application changes or independent technical certification. Private excerpts not published.",
+  "next": "Process unvisited context groups; retain E010 pending exact proof; consolidate structural markers separately."
+}
