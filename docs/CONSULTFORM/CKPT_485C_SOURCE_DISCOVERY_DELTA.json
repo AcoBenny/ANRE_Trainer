@@ -1,0 +1,93 @@
+{
+  "checkpoint": "CKPT-485C",
+  "previous": "d06172c8fdf28293279843c5cf028e5bbd69ac6a",
+  "private_input": {
+    "filename": "ANRE_CKPT484_Candidate_582.html",
+    "sha256": "b16339718cc39d257edd152828dd67eb0860f9eda91f2f38dffd92f4ce14eec4",
+    "reference_fields": "null for both",
+    "rows": [
+      104,
+      229
+    ]
+  },
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-101",
+      "status": "OPEN_EXACT_SOURCE_NOT_FOUND",
+      "scope": "Double busbar, one breaker per circuit, cold standby, maintenance-specific comparative benefit.",
+      "sources": [
+        {
+          "url": "https://lexapp.ro/legislatie/regulament-general-2010/",
+          "locator": "NTE 009/10/00, c2",
+          "finding": "Defines cold standby but not comparative maintenance benefit."
+        },
+        {
+          "url": "https://www.studocu.com/ro/document/universitatea-politehnica-din-timisoara/instalatii-electrice-1/instalatii-electrice-de-conexiuni/6623275",
+          "locator": "Definirea stării în rezervă rece",
+          "finding": "Third-party course reproduction; describes equipment state, not exact comparison."
+        }
+      ],
+      "blocker": "Need original textbook paragraph comparing double-bus operating regimes; question-bank copies excluded."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-226",
+      "status": "OPEN_DEFINITION_DIRECTION_GAP",
+      "scope": "Sinusoidal generator, saturated iron-core coil, invariant direction of distortion power.",
+      "sources": [
+        {
+          "url": "https://elth.pub.ro/~petrescu/1.Energetica%20-%20IIB/Curs2.8.pdf",
+          "locator": "Lucian Petrescu, Curs 8, III.1, printed p39, lines 4–12",
+          "finding": "Nonlinear elements and harmonic generation, not power direction."
+        },
+        {
+          "url": "https://dspace.upt.ro/xmlui/bitstream/handle/123456789/811/BUPT_TD_Baloi%20Alexandru.pdf?sequence=3",
+          "locator": "§4.2.1, p79, fig4.5",
+          "finding": "Saturated inductances classified as harmonic voltage sources."
+        },
+        {
+          "url": "https://dspace.upt.ro/jspui/bitstream/123456789/6893/1/BUPT_TD_Isfanu%20Teofil.pdf",
+          "locator": "§5.1.3, p86",
+          "finding": "Saturated suppression coil generates higher current harmonics; narrower application."
+        },
+        {
+          "url": "https://www.elth.pub.ro/~nemo/Bazele_Electrotehnicii_1/Note%20de%20curs/Circuite%20in%20regim%20periodic%20nesinusoidal.pdf",
+          "locator": "p85, eq5.17, lines 204–221",
+          "finding": "D = sqrt(S² − P² − Q²); scalar nonnegative magnitude, does not encode a direction. Power balance discussed for active/reactive harmonics."
+        }
+      ],
+      "blocker": "Need historical definition or convention explicitly relating direction to nonlinear origin; no answer adjudication."
+    }
+  ],
+  "attempts": [
+    "Exact Romanian phrase searches produced mainly exam copies; not accepted.",
+    "University-domain concept search produced targeted original teaching material and theses.",
+    "PDF visual inspection for both UPB courses failed with cache miss."
+  ],
+  "counts": {
+    "investigated": 2,
+    "exact_sources_recovered": 0,
+    "source_discovery_remaining": 2,
+    "official_complete_unchanged": 532,
+    "structural_boundaries": 19,
+    "context_unresolved": 4
+  },
+  "separate_unchanged": {
+    "judicial_context": [
+      "L003"
+    ],
+    "legislative_contexts": [
+      "L017",
+      "L032",
+      "L049"
+    ],
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "qa": {
+    "private_input_hash_verified": true,
+    "independent_qa": "NOT_PERFORMED",
+    "application_changed": false,
+    "keys_changed": false
+  },
+  "next": "Stop this discovery slice. Resume only with original textbook bibliography or historical Budeanu source providing directional convention; consolidate existing deltas separately if authorized."
+}
