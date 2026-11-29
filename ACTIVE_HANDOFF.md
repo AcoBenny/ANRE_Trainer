@@ -1,5 +1,9 @@
 # ANRE Trainer | ACTIVE_HANDOFF
 
+**CKPT-483 | MC-006 in progress**
+
+529/582 complete field checklists; 582 explanations, 553 selected sources, 24 context gaps, 18 general source gaps, 11 diagrams. 4 context closures; 8/8 reference routes processed, 0 accepted new source, edition/scope gaps preserved. Candidate SHA256 2342cdd17197050c7cee8146b50debe8a363cc329efc0f91a8d765e23b46b7c1. Chromium 4/4 PASS; 582 originals and 11 diagrams unchanged. Reference-first method: CONSULTFORM bibliography and original reference field before broad research; original XLSX not recovered. [Report](docs/CONSULTFORM/CKPT_483_MC006_CONTEXT_PROGRESS.md) · [Reference routes](docs/CONSULTFORM/CKPT_483_MC006_REFERENCE_ROUTES.json) · [Method](docs/CONSULTFORM/MC006_REFERENCE_FIRST.md) · [Triage](docs/CONSULTFORM/CKPT_483_MC006_BLOCKER_TRIAGE.json). MC-006 IN_PROGRESS, MC-004 blocked, MC-005 waiting. No release.
+
 **CKPT-482 | MC-006 in progress**
 
 525/582 complete field checklists; 582 explanations, 553 sources, 28 context gaps, 18 general missing sources, 11 diagram-specific. 5 changed: 4 context closures, 1 new historical source. Private candidate SHA256 f08be69813714ef519da83d1e0eef659e0d18a583d7683c7ee19b11d5d38a832. Chromium 5/5 PASS, scoring/mistakes PASS; 582 originals and 11 diagrams preserved. Parallel full-text and ASM web fallback; supplementary-context, historical and scope limitations retained. Separate operational blocker triage; no independent certification or release. [Report](docs/CONSULTFORM/CKPT_482_MC006_CONTEXT_PROGRESS.md) · [Inventory](docs/CONSULTFORM/CKPT_482_MC006_FIELD_INVENTORY.json) · [Backlog](docs/CONSULTFORM/CKPT_482_MC006_BACKLOG.json) · [Triage](docs/CONSULTFORM/CKPT_482_MC006_BLOCKER_TRIAGE.json). Next: only missing fields; 10 Electro, 6 legislation, 2 norms. MC-004 blocked, MC-005 waiting.
