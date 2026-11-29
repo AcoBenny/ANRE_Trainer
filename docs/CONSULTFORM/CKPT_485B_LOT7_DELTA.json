@@ -1,0 +1,74 @@
+{
+  "checkpoint": "CKPT-485B-L7",
+  "previous": "59d332ede9468620fbcebf65d65eaabe7dfd4210",
+  "inventory": "9e5c6048ad82a19f79df0d75b5fae9b62d802454",
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-003",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://publishing.vt.edu/books/70/files/86a4cf25-3740-4635-9c97-e007325804f7.pdf",
+      "locator": "printed p.6, §1.4, lines 495–501",
+      "evidence": "Exact anchor at opening of bold Magnetostatics topic; preceding paragraph concerns electrostatics boundary conditions. Original university publisher PDF text; screenshot cache miss."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-010",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://digitalcommons.library.uab.edu/etd-collection/7141/",
+      "locator": "1981 thesis repository, Abstract",
+      "evidence": "New indexed complete abstract exposes title and exact first sentence; no preceding abstract prose. Existing coal-fired plant scope retained."
+    },
+    {
+      "id": "CF-LEGISLATIE-032",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "side": "before",
+      "source": "https://legelazi.ro/RERpT0tZTkcyUFl4bGpaY3dHZ2RXWXRsM0NQQ3FxOEc%3D/REGULAMENT%2B03%2B02%2B2023/Sec%C5%A3iunea%2B%2Ba%2B11-a",
+      "locator": "Section 11, art.28(1)",
+      "evidence": "Indexed text shows section heading directly followed by art.28(1), exact private anchor. Direct fetch cache miss; edition equivalence not demonstrated, no closure."
+    },
+    {
+      "id": "CF-LEGISLATIE-071",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "source": "https://adlo.ro/wp-content/uploads/2023/07/Ordin-ANRE_46_2021_Standard-de-performanta-Distributie-Energie-Electrica.pdf",
+      "locator": "MO 649/1.VII.2021 p.9, art.5(b), section 2",
+      "evidence": "Indexed reproduction of original published gazette explicitly shows exact anchor followed by section 2 and art.6 definitions; corroborated by https://lexapp.ro/legislatie/standard-performanta-serviciul-distributie-energiei-electrice-2021/?forma=2022-03-31 and https://eds.ro/wp-content/uploads/legislatie/ORDIN_46_2021.pdf lines 35–41. PDF visual check unavailable on EDS copy; original gazette evidence indexed, not visually inspected."
+    },
+    {
+      "id": "CF-LEGISLATIE-017",
+      "status": "OPEN",
+      "source": "https://infodosar.ro/monitorul-oficial/autoritatea-nationala-de-reglementare-in-domeniul-energiei/112490-regulament-0-2013",
+      "evidence": "Indexed exact first paragraph matches private anchor unlike prior draft. Direct access cache miss; both missing sides and full two-paragraph anchor not verified."
+    },
+    {
+      "id": "CF-LEGISLATIE-049",
+      "status": "OPEN",
+      "source": "https://legislatie.juridice.ro/act/0bea678ff6a8",
+      "evidence": "Alternate consolidation discovered; targeted find cache miss; exact 2024–2025 edition and substantive neighbors remain unproven."
+    }
+  ],
+  "counts": {
+    "investigated": 6,
+    "new_structural_boundary": 3,
+    "new_textual_closures": 0,
+    "new_boundary_candidates": 1,
+    "cumulative_boundary": 14,
+    "remaining_unresolved": 9,
+    "official_complete_unchanged": 532
+  },
+  "qa": {
+    "private_anchor_hashes_verified": 6,
+    "unique_ids": 6,
+    "duplicate_ids": 0,
+    "independent_qa": "NOT_PERFORMED"
+  },
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11,
+    "prior_six_law123_candidates": 6
+  },
+  "limitations": "E003 text-layer only; E010 indexed repository abstract; L071 indexed original gazette and corroborating copies, not visual verification. No technical certification or app modifications.",
+  "next": "Nine unresolved: six law 123 edition candidates plus L017 L032 L049. Avoid unchanged failed routes; consolidate separate boundary statuses when authorized."
+}

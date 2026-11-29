@@ -1,0 +1,93 @@
+{
+  "checkpoint": "CKPT-485B-L8",
+  "previous": "80cf42b198c007d291d0a533f3d203095c126339",
+  "records": [
+    {
+      "id": "CF-LEGISLATIE-004",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "1487–1493",
+      "evidence": "Art.46 begins with matching anchor; intervening page header only.",
+      "edition": "27 February 2026, local article-boundary match, not whole-act equivalence",
+      "visual": "unavailable"
+    },
+    {
+      "id": "CF-LEGISLATIE-006",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "1594–1598",
+      "evidence": "Art.51 begins with matching anchor.",
+      "edition": "27 February 2026, local article-boundary match, not whole-act equivalence",
+      "visual": "unavailable"
+    },
+    {
+      "id": "CF-LEGISLATIE-022",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "888–892",
+      "evidence": "Art.19 begins with matching anchor.",
+      "edition": "27 February 2026, local article-boundary match, not whole-act equivalence",
+      "visual": "unavailable"
+    },
+    {
+      "id": "CF-LEGISLATIE-034",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "before",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "1907–1912",
+      "evidence": "Art.65 begins with matching anchor.",
+      "edition": "27 February 2026, local article-boundary match, not whole-act equivalence",
+      "visual": "unavailable"
+    },
+    {
+      "id": "CF-LEGISLATIE-043",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "33–38",
+      "evidence": "Final exclusion is matching anchor; art.2 follows.",
+      "edition": "27 February 2026, local article-boundary match, not whole-act equivalence",
+      "visual": "unavailable"
+    },
+    {
+      "id": "CF-LEGISLATIE-003",
+      "status": "OPEN_RELEVANT_ANNOTATION",
+      "source": "https://www.distrigazsud-retele.ro/wp-content/uploads/2026/03/Legea-123-2012-actalizata-la-data-de-02.03.26.pdf",
+      "lines": "847–858",
+      "evidence": "Anchor is final statutory paragraph, but immediately following judicial interpretation is substantively relevant to servitude. Do not discard as a simple boundary; retain for context recovery."
+    },
+    {
+      "id": "CF-LEGISLATIE-032",
+      "status": "OPEN_EDITION_UNCONFIRMED",
+      "source": "https://premierenergy.info/wp-content/uploads/2023/02/Ordin-ANRE-5_2023.pdf",
+      "evidence": "Original publication indexed with matching anchor and section heading; updated 2026 reproduction surfaced but local boundary and amendment chain not established."
+    },
+    {
+      "id": "CF-LEGISLATIE-017",
+      "status": "OPEN",
+      "source": "https://legis.medleg.ro/legislatie/2013-regulament-autorizarea-electricienilor-2",
+      "evidence": "Alternative historical reproduction discovered, targeted find cache miss; 2016 replacement annex identified but not interchangeable with original 2013 text."
+    }
+  ],
+  "counts": {
+    "investigated": 8,
+    "new_structural_boundary": 5,
+    "new_textual_closures": 0,
+    "cumulative_boundary": 19,
+    "remaining_unresolved": 4,
+    "official_complete_unchanged": 532
+  },
+  "deferred": [
+    "CF-LEGISLATIE-049"
+  ],
+  "limitations": "PDF screenshot attempt cache miss; text-layer comparison with private anchors only. Historical amendment index located but full amendment chain not independently verified; local boundary comparison supports five decisions only. No independent technical QA or application edits.",
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "next": "L003 relevant judicial annotation, L032 exact edition, L017 and L049 original contexts."
+}

@@ -1,0 +1,91 @@
+{
+  "checkpoint": "CKPT-485B-L2",
+  "inventory": "c24e020fca1d3d412671d57f052736b174a456e8",
+  "previous": "3ae8f4769b833e2d2a45313e2592e251edacc41e",
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-002",
+      "side": "before",
+      "url": "https://www.ege.cz/en/products-and-services/electrical-engineering-division",
+      "locator": "Arc Suppression Coils, lines 42–46",
+      "status": "BOUNDARY_CANDIDATE",
+      "candidate": "Earth (ground) fault arc suppression coils (Petersen coils)",
+      "note": "Subtitle preceding first paragraph, not a sentence; original stored excerpt absent from inventory."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-003",
+      "side": "before",
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electro-Optics/Book%3A_Electromagnetics_II_%28Ellingson%29/01%3A_Preliminary_Concepts/1.04%3A_Electromagnetic_Field_Theory-_A_Review",
+      "locator": "§1.4 Magnetostatics",
+      "status": "OPEN",
+      "note": "Direct access cache miss; exact section indexed but preceding sentence not returned by targeted search."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-010",
+      "side": "before",
+      "url": "https://digitalcommons.library.uab.edu/etd-collection/7141/",
+      "locator": "Abstract, first sentence",
+      "status": "BOUNDARY_CANDIDATE",
+      "note": "Direct access cache miss; indexed abstract later sentences available, no preceding abstract sentence established. First-sentence locator indicates possible structural boundary; not accepted."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-046",
+      "side": "before",
+      "url": "https://www.electrical-installation.org/enwiki/Origin_of_harmonics",
+      "locator": "Harmonic currents, lines 36–38",
+      "status": "BOUNDARY_CANDIDATE",
+      "candidate": "Harmonic currents",
+      "note": "First sentence follows heading, not prior prose. Existing partial scope caveat retained."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-192",
+      "side": "before",
+      "url": "https://openstax.org/books/college-physics/pages/22-2-ferromagnets-and-electromagnets",
+      "locator": "§22.2 Ferromagnets, lines 29–31",
+      "status": "ANCHOR_REQUIRED",
+      "candidate_paraphrase": "The opening paragraph distinguishes strongly magnetic materials from materials whose weak magnetic response requires sensitive instruments.",
+      "note": "Exact existing excerpt absent; cannot establish which preceding sentence is missing."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-215",
+      "side": "after",
+      "url": "https://www.electrical-installation.org/enwiki/Reactive_power_of_capacitors",
+      "locator": "Final body paragraph, lines 39–43; revision 29589",
+      "status": "BOUNDARY_CANDIDATE",
+      "note": "Voltage-drop/rise statement is final body sentence; following item is revision link, not prose. No new after sentence; retain R/X caveat."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-248",
+      "side": "after",
+      "url": "https://studylib.net/doc/18605489/medium-voltage-application-guide",
+      "locator": "710-12280-00A, pp.89–90, lines 5502–5538",
+      "status": "ANCHOR_REQUIRED",
+      "candidate_paraphrase": "The withdrawable-breaker section ends with its isolation advantage; the following subsection changes topic to control methods, including single-contact and two-contact controls.",
+      "note": "Shared evidence group AUCOM-89-90; exact existing excerpt not present, no adjacent sentence certified; interlock and safe-procedure caveats retained."
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-267",
+      "side": "after",
+      "url": "https://studylib.net/doc/18605489/medium-voltage-application-guide",
+      "locator": "710-12280-00A, pp.89–90, lines 5502–5538",
+      "status": "ANCHOR_REQUIRED",
+      "candidate_paraphrase": "The withdrawable-breaker section ends with its isolation advantage; the following subsection changes topic to control methods, including single-contact and two-contact controls.",
+      "note": "Shared evidence group AUCOM-89-90; exact existing excerpt not present, no adjacent sentence certified; interlock and safe-procedure caveats retained."
+    }
+  ],
+  "accepted_delta": [],
+  "remaining_contexts": 23,
+  "complete_checklists": 532,
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "qa": {
+    "unique_ids": 8,
+    "overlap_lot1": 0,
+    "shared_evidence_group": "AUCOM-89-90"
+  },
+  "limitation": "Compact inventory omits existing source_excerpt. Candidate context and section boundaries are not accepted field closures without anchor match and boundary policy.",
+  "next": "Process unvisited records; resolve inventory anchor limitation via selective exact excerpt extraction only if authorized."
+}

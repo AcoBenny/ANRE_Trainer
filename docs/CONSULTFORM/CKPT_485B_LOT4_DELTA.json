@@ -1,0 +1,67 @@
+{
+  "checkpoint": "CKPT-485B-L4",
+  "inventory": "9e5c6048ad82a19f79df0d75b5fae9b62d802454",
+  "previous": "1928859b30eecdc0a9910d07f8f2532064fa9e84",
+  "records": [
+    {
+      "id": "CF-ELECTROTEHNICA-198",
+      "status": "STRUCTURAL_BOUNDARY",
+      "side": "after",
+      "anchor_sha256": "a8849a8135aa2ffe92fae7fcad4ec6bc20d6679e53039bfbb3b4f1f4a78bb62e",
+      "source": "https://www.sediver.com/wp-content/uploads/COATING_Glass.pdf",
+      "locator": "DOI 10.1109/TDEI.2014.004600, p.2600, §5, extracted lines 595–602",
+      "evidence": "Exact private anchor matches final sentence of conclusion; next heading is REFERENCES.",
+      "limitation": "PDF screenshot cache miss; text-layer evidence only; conditional shortening of insulator string, not minimum air clearance."
+    },
+    {
+      "id": "CF-LEGISLATIE-017",
+      "status": "OPEN",
+      "source": "https://edirect.e-guvernare.ro/Uploads/Legi/10578/Ord11.pdf",
+      "locator": "art.50(4)d, 51, 52, lines 535–539",
+      "note": "Related historical text located, but art.51(1) wording differs from private anchor, screenshot unavailable, surrounding provisions not substantive duplication context; no closure."
+    },
+    {
+      "id": "CF-LEGISLATIE-032",
+      "status": "OPEN",
+      "note": "Alternate indexed original regulation located, targeted extraction cache miss; no preceding sentence confirmed.",
+      "source": "https://infodosar.ro/monitorul-oficial/autoritatea-nationala-de-reglementare-in-domeniul-energiei/24728-regulament-0-2023"
+    },
+    {
+      "id": "CF-LEGISLATIE-071",
+      "status": "OPEN",
+      "note": "Indexed anchor found; targeted extraction cache miss; following text not established.",
+      "source": "https://www.infodosar.ro/monitorul-oficial/autoritatea-nationala-de-reglementare-in-domeniul-energiei/49823-standard-0-2021"
+    },
+    {
+      "id": "CF-LEGISLATIE-049",
+      "status": "OPEN",
+      "note": "Prior CKPT-484 evidence reused: art.73 and 75 differ in subject; indexed corroboration does not establish exact consolidation or substantive neighbors.",
+      "source": "https://legislatie.juridice.ro/act/9cd53eb19ff2"
+    },
+    {
+      "id": "CF-ELECTROTEHNICA-165",
+      "status": "DEFERRED_NOT_PROCESSED",
+      "note": "Private anchor hash checked locally; original local Schneider manual not retrieved in this lot; no new source evidence claimed."
+    }
+  ],
+  "counts": {
+    "selected": 6,
+    "investigated": 5,
+    "new_structural_boundary": 1,
+    "new_textual_closures": 0,
+    "remaining_unresolved": 15,
+    "cumulative_boundary": 8,
+    "official_complete_unchanged": 532
+  },
+  "qa": {
+    "duplicate_ids": 0,
+    "independent_qa": "NOT_PERFORMED",
+    "private_anchors": "six selected anchor hashes checked locally; not republished"
+  },
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "next": "Prioritize E165 original local manual; then remaining open records only with materially new access. Do not repeat unchanged cache-miss routes."
+}
