@@ -1,0 +1,103 @@
+{
+  "checkpoint": "CKPT-485B-L6",
+  "previous": "3e90d367c02cc2a1af3a6f8cfe9f6d7703c4453c",
+  "inventory": "9e5c6048ad82a19f79df0d75b5fae9b62d802454",
+  "records": [
+    {
+      "id": "CF-LEGISLATIE-003",
+      "side": "after",
+      "locator": "art.15(3), lines 782–791",
+      "evidence": "Last paragraph of art.15; art.16 begins on public service obligations.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    },
+    {
+      "id": "CF-LEGISLATIE-004",
+      "side": "before",
+      "locator": "art.46(1), lines 1512–1515",
+      "evidence": "First paragraph after title of art.46.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    },
+    {
+      "id": "CF-LEGISLATIE-006",
+      "side": "before",
+      "locator": "art.51(1), lines 1641–1648",
+      "evidence": "First paragraph after art.51 title; preceding art.50 concerns closed distribution systems.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    },
+    {
+      "id": "CF-LEGISLATIE-022",
+      "side": "before",
+      "locator": "art.19(1), lines 821–829",
+      "evidence": "First paragraph after art.19 title.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    },
+    {
+      "id": "CF-LEGISLATIE-034",
+      "side": "before",
+      "locator": "art.65(1), lines 2035–2038",
+      "evidence": "First paragraph after art.65 title.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    },
+    {
+      "id": "CF-LEGISLATIE-043",
+      "side": "after",
+      "locator": "art.1(2)b, lines 29–38",
+      "evidence": "Last item of exclusions; art.2 begins on objectives.",
+      "source": "https://www.afienergy.ro/Documente/doc/LEGE_nr._123_10.07.2012_Consolidata_01.2025.pdf",
+      "status": "STRUCTURAL_BOUNDARY_CANDIDATE_EDITION_UNCONFIRMED",
+      "note": "Anchor text matches private CKPT-484 excerpt; alternate consolidation January 2025, not exact 2026 edition. No closure credited."
+    }
+  ],
+  "attempts": [
+    {
+      "method": "private library title search for five legislative instruments",
+      "result": "Only exam-question collections and older app returned; no original act located."
+    },
+    {
+      "method": "official portal exact-phrase indexed search",
+      "result": "No results."
+    },
+    {
+      "method": "Colegiul Geodezilor alternate HTML",
+      "result": "Cache miss."
+    },
+    {
+      "method": "AFI Energy Jan 2025 PDF",
+      "result": "Six anchors and article boundaries located in text layer; screenshot cache miss; edition equivalence not established."
+    },
+    {
+      "method": "LexApp July 2026 consolidation",
+      "result": "Cache miss."
+    }
+  ],
+  "counts": {
+    "investigated": 6,
+    "new_boundary_candidates": 6,
+    "new_accepted_boundaries": 0,
+    "new_textual_closures": 0,
+    "cumulative_boundary": 11,
+    "remaining_unresolved": 12,
+    "official_complete_unchanged": 532
+  },
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "qa": {
+    "unique_ids": 6,
+    "duplicate_ids": 0,
+    "independent_qa": "NOT_PERFORMED"
+  },
+  "next": "Use only exact-edition evidence for six candidates; other open IDs L017 L032 L049 L071 E003 E010 not investigated individually in this lot. Do not repeat inaccessible routes."
+}
