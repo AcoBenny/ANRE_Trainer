@@ -1,0 +1,64 @@
+{
+  "checkpoint": "CKPT-485B-L1",
+  "base": "c24e020fca1d3d412671d57f052736b174a456e8",
+  "source": "https://legislatie.juridice.ro/act/e1e498e00b30",
+  "attempts": [
+    {
+      "method": "web direct reference",
+      "result": "cache miss"
+    },
+    {
+      "method": "Parallel selective fetch",
+      "extract_id": "extract_9823b329a20f60274643cfaea4a6d6f0",
+      "result": "source accessible; required adjacent sentences not returned; consolidation equivalence not established"
+    }
+  ],
+  "alternate_search": "Official portal search returned unrelated acts; not accepted",
+  "records": [
+    {
+      "id": "CF-LEGISLATIE-003",
+      "side": "after",
+      "locator": "15(3)",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    },
+    {
+      "id": "CF-LEGISLATIE-004",
+      "side": "before",
+      "locator": "46(1)",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    },
+    {
+      "id": "CF-LEGISLATIE-006",
+      "side": "before",
+      "locator": "51(1)",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    },
+    {
+      "id": "CF-LEGISLATIE-022",
+      "side": "before",
+      "locator": "19(1)",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    },
+    {
+      "id": "CF-LEGISLATIE-034",
+      "side": "before",
+      "locator": "65(1)",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    },
+    {
+      "id": "CF-LEGISLATIE-043",
+      "side": "after",
+      "locator": "1(2)b",
+      "status": "OPEN_NO_ACCEPTED_DELTA"
+    }
+  ],
+  "accepted_delta": [],
+  "remaining_contexts": 23,
+  "complete_checklists": 532,
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  },
+  "next": "Process a different source group; do not repeat failed routes unchanged. Revisit this group only with materially new exact-edition access."
+}
