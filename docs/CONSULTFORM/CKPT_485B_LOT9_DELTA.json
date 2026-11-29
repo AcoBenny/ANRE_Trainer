@@ -1,0 +1,52 @@
+{
+  "checkpoint": "CKPT-485B-L9",
+  "previous": "e126ce9bee7286d4d371f1ad8adb0fd21dbdf920",
+  "records": [
+    {
+      "id": "CF-LEGISLATIE-003",
+      "status": "SUPPLEMENTARY_JUDICIAL_CONTEXT_RECOVERED",
+      "side": "after",
+      "source": "https://portal.just.ro/43/Documents/Jurisprudenta/DECIZII_ADM_ICCJ_2019.pdf",
+      "locator": "§1.4, RIL 27/2019",
+      "corroboration": "https://lexapp.ro/legislatie/comunicat-interpretarea-aplicarea-dispozitiilor-art-12-alin-2-3-5-6-8-2019/",
+      "context_paraphrase": "Compensation for loss of use depends on whether the energy facility was built after Law 13/2007 entered into force; earlier facilities are governed by the special rules applicable when commissioned. Damages for harm caused in exercising use and easement rights are distinct and may be claimed regardless of construction date.",
+      "limitation": "Judicial annotation, not statutory adjacent sentence; indexed corroboration only. Exact same-edition adjacency not newly verified. Retain open for strict textual completion."
+    },
+    {
+      "id": "CF-LEGISLATIE-017",
+      "status": "OPEN",
+      "source": "https://www.cdep.ro/ords/pls/legis/legis_pck.htp_act?ida=116423",
+      "evidence": "Parliamentary legislative history confirms replacement annex by order 116/2016 and later repeal. No new exact neighboring text; historical original remains required."
+    },
+    {
+      "id": "CF-LEGISLATIE-032",
+      "status": "OPEN",
+      "source": "https://alivecapital.ro/wp-content/uploads/2025/05/ordinul-nr-5-2023.doc.pdf",
+      "evidence": "Alternate consolidation and ANRE amendment 6/2024 identified; no local article-boundary equivalence established.",
+      "amendment_index": "https://anre.ro/participanti-la-piata-de-energie/persoane-juridice/energie-electrica/"
+    },
+    {
+      "id": "CF-LEGISLATIE-049",
+      "status": "OPEN",
+      "source": "https://legi.karmacadstore.ro/articol.php?a=64_ORD-ANRE-59-2013_regulament-racordare&n=74",
+      "evidence": "New article-specific route cache miss; operator amendment index located, but no exact edition adjacency established.",
+      "amendment_index": "https://www.distributie-energie.ro/legislatie-aplicabila/"
+    }
+  ],
+  "counts": {
+    "investigated": 4,
+    "new_supplementary_context": 1,
+    "new_textual_closures": 0,
+    "new_structural_boundary": 0,
+    "cumulative_boundary": 19,
+    "remaining_unresolved": 4,
+    "official_complete_unchanged": 532
+  },
+  "limitations": "Indexed text only for judicial finding; no direct PDF visual verification or private anchor reread this lot. No independent QA. No app or answer changes.",
+  "next": "L003: decide whether judicial annotation counts as separate completion category; L017/L032/L049 require exact original edition access. Do not repeat failed routes.",
+  "excluded_unchanged": {
+    "discovery": 2,
+    "applicability": 14,
+    "diagrams": 11
+  }
+}
