@@ -1,0 +1,40 @@
+# One authorized RC3 build; exact branch/path/commit message gate.
+name: SPARK RC3 isolated APK
+on:
+  push:
+    branches:
+      - spark/rc3-learning-engine-fix-20261201
+    paths:
+      - '.github/workflows/spark-rc3-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.head_commit.message == 'build(spark): authorize one isolated RC3 APK and reconcile bank scope'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure SDK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
+            sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Build once and verify
+        run: RC3_OFFLINE=0 bash spark-rc2-android/build_rc3.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-RC3-Android-debug
+          path: spark-rc2-android/dist/
+          if-no-files-found: error
+          retention-days: 1
