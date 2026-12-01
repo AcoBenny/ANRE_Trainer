@@ -1,0 +1,66 @@
+{
+  "checkpoint": "MASTER-025",
+  "run_id": 46707860723,
+  "job_id": 142858874963,
+  "activation_commit": "1bb759798154c6897929d1e96341b4cebf29b602",
+  "run_conclusion": "success",
+  "created_at": "2026-12-01T17:50:42Z",
+  "completed_updated_at": "2026-12-01T17:51:20Z",
+  "mode": "DATA_ONLY",
+  "source_materialized": true,
+  "verified_archives": 233,
+  "expected_archives": 233,
+  "downloaded_bytes": 22825108,
+  "archives_persisted": false,
+  "canonical_registry_manifest_sha256": "4bf2b32f8e7a35976c0f5b507f3664bbe565a67e279d5ecb6e3cdcdd0cee66dc",
+  "artifact": {
+    "id": 15519851567,
+    "bytes": 69319,
+    "sha256": "08875cd3d1ad021bf60f4b2099011453a80f1f846dff8790af04a48970a6c1aa",
+    "expires_at": "2026-12-02T17:51:15Z",
+    "report_sha256": {
+      "cache.json": "d49f87389e616b94fade9bdfe164ac0e11b947d3ffdbead9a9d40963975d09f2",
+      "tools.json": "2c4c6da8565f763c66f31d8b95f87d724188db4486f7ba55dbdbb92bcf0f1660",
+      "summary.json": "b1b50af4f5a9d22f6ebad7b5b7304bacb40ec7c80d2116379a7c0b112d2d0c23"
+    }
+  },
+  "runner": {
+    "image": "win22",
+    "version": "20261123.376.1",
+    "observed_only": true,
+    "tools": [
+      {
+        "role": "rustup/stable-x86_64-pc-windows-msvc/bin/cargo.exe",
+        "bytes": 27367424,
+        "sha256": "f381bae27c59588eacf69208e115b2c001a2998afed83a2e9084ea93620737b1"
+      },
+      {
+        "role": "rustup/stable-x86_64-pc-windows-msvc/bin/rustc.exe",
+        "bytes": 110592,
+        "sha256": "d4f8a0283de2dba0dc458cd13c333337d2b76c3649eb39e91c4acce618e661a1"
+      },
+      {
+        "role": "rustup/stable-x86_64-pc-windows-msvc/channel-manifest",
+        "bytes": 1028955,
+        "sha256": "8265ca1d3ad5912461c870284754eed75541b0d52afbe2c06331d5066d4896a3"
+      },
+      {
+        "role": "ProgramFiles/Git/cmd/git.exe",
+        "bytes": 44872,
+        "sha256": "177bc8a9af84fa3a400c694c975fda731d048279c074e1a93947ce8b067ebb48"
+      },
+      {
+        "role": "ProgramFiles/Git/bin/git.exe",
+        "bytes": 44872,
+        "sha256": "177bc8a9af84fa3a400c694c975fda731d048279c074e1a93947ce8b067ebb48"
+      }
+    ]
+  },
+  "tool_admission": false,
+  "cargo_resolved": false,
+  "build": false,
+  "inference": false,
+  "authorization_consumed": true,
+  "standard_public_compute_usd": 0,
+  "storage_billing_unverified": true
+}
