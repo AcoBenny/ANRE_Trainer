@@ -1,4 +1,4 @@
-# Branch-only preparation. No activation marker is committed with this workflow.
+# Branch-only preparation. Data-only evidence mode; no compiler admission or build.
 # Normal development pushes do not match the path. Explicit activation only.
 name: ANRE Voice source and cache preflight
 on:
@@ -6,16 +6,16 @@ on:
     branches:
       - dev/voice-lab
     paths:
-      - 'voice-lab/ci/ACTIVATE_MASTER_024.json'
+      - 'voice-lab/ci/EVIDENCE_MASTER_025.json'
 permissions:
   contents: read
 concurrency:
-  group: anre-voice-master-024-one-shot
+  group: anre-voice-master-025-data-only
   cancel-in-progress: false
 jobs:
   preflight:
     if: >-
-      ${{ github.repository == 'AcoBenny/ANRE_Trainer' && github.ref == 'refs/heads/dev/voice-lab' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(voice-lab): activate MASTER-024 preflight once' }}
+      ${{ github.repository == 'AcoBenny/ANRE_Trainer' && github.ref == 'refs/heads/dev/voice-lab' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(voice-lab): activate MASTER-025 data-only evidence once' }}
     runs-on: windows-2022
     timeout-minutes: 8
     steps:
@@ -25,18 +25,18 @@ jobs:
           fetch-depth: 2
           submodules: false
           lfs: false
-      - name: Verify activation, materialized public source and Cargo cache
+      - name: Observe runner tool identities and verify public crate archives as data
         shell: pwsh
-        run: python -I -B voice-lab/ci/hosted_preflight.py
+        run: python -I -B voice-lab/ci/evidence_only.py
       - name: Upload public-safe preflight evidence only
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: anre-voice-024-preflight
+          name: anre-voice-025-preflight
           path: |
-            ${{ runner.temp }}/anre-voice-024/report/summary.json
-            ${{ runner.temp }}/anre-voice-024/report/cache.json
-            ${{ runner.temp }}/anre-voice-024/report/resolution.json
+            ${{ runner.temp }}/anre-voice-025/report/summary.json
+            ${{ runner.temp }}/anre-voice-025/report/cache.json
+            ${{ runner.temp }}/anre-voice-025/report/tools.json
           if-no-files-found: warn
           retention-days: 1
           compression-level: 0
