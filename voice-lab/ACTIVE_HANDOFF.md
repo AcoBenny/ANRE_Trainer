@@ -14,3 +14,6 @@ Branch: dev/voice-lab. Stable main untouched. Public source-only development; no
 
 ## Next milestone
 Obtain independently reviewed preinstalled Windows toolchain paths/hashes (native cargo/rustc, git) and resolve remaining admission gates before spending. Do not repeat R1 or earlier static checks. No change to main, APK, answer bank, merge or release.
+
+## Publication validation
+Initial publication commit f31ad8723be3c033720b520349cbaa2d60ff833c generated workflow validation failure [run 46706166194](https://github.com/AcoBenny/ANRE_Trainer/actions/runs/46706166194), completed with zero jobs. Reproduced exact original YAML parser failure (colon-space inside plain job if scalar); corrected to a folded scalar, parsed complete corrected YAML locally and bound corrected blob 3aed8cab3bbe3fd459e0a40caa19fe905b6743d3. No Windows runner or Cargo build ran. No activation marker, no rerun. Authorization remains unused; no native preflight claimed.

@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preflight:
-    if: ${{ github.repository == 'AcoBenny/ANRE_Trainer' && github.ref == 'refs/heads/dev/voice-lab' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(voice-lab): activate MASTER-024 preflight once' }}
+    if: >-
+      ${{ github.repository == 'AcoBenny/ANRE_Trainer' && github.ref == 'refs/heads/dev/voice-lab' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(voice-lab): activate MASTER-024 preflight once' }}
     runs-on: windows-2022
     timeout-minutes: 8
     steps:
