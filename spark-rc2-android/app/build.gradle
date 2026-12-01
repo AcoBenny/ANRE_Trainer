@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'ro.spark.memory'
+    compileSdk 35
+    defaultConfig { applicationId 'ro.spark.memory'; minSdk 23; targetSdk 35; versionCode 102; versionName '1.0-rc2' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

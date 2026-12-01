@@ -1,0 +1,106 @@
+package ro.spark.memory;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.view.View;
+import android.view.WindowInsets;
+import android.os.Build;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
+public final class MainActivity extends Activity {
+    private static final String HOME = "file:///android_asset/index.html";
+    private static final int OPEN = 10, SAVE = 11;
+    private WebView web;
+    private ValueCallback<Uri[]> picker;
+    private String pendingExport;
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.rgb(14,21,29));
+        getWindow().setNavigationBarColor(Color.rgb(14,21,29));
+        web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(14,21,29));
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setBlockNetworkLoads(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        web.addJavascriptInterface(new ExportBridge(), "SparkAndroid");
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !HOME.equals(request.getUrl().toString());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return !HOME.equals(url); }
+            @Override public void onPageFinished(WebView view, String url) {
+                if (!HOME.equals(url)) return;
+                // The exact RC2 asset stays unchanged. Android uses a native save dialog instead of a blob download.
+                view.evaluateJavascript("(function(){const b=document.getElementById('export');if(b)b.onclick=function(){SparkAndroid.saveProgress(JSON.stringify({lab:'SPARK-Memory-Edition',state:s,metrics:metric(s)},null,2));};})()", null);
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = callback;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                try { startActivityForResult(i, OPEN); } catch (RuntimeException e) { picker.onReceiveValue(null); picker=null; message("Nu se poate deschide selectorul de fișiere."); }
+                return true;
+            }
+        });
+        setContentView(web);
+        if (Build.VERSION.SDK_INT >= 35) {
+            web.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
+                return insets;
+            });
+            web.requestApplyInsets();
+        }
+        web.loadUrl(HOME);
+    }
+    private void message(String text) { Toast.makeText(this,text,Toast.LENGTH_LONG).show(); }
+    private final class ExportBridge {
+        @JavascriptInterface public void saveProgress(String json) {
+            runOnUiThread(() -> {
+                if (web == null || !HOME.equals(web.getUrl()) || json == null || json.length() > 20*1024*1024 || pendingExport != null) return;
+                pendingExport = json;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json");
+                intent.putExtra(Intent.EXTRA_TITLE,"SPARK_Memory_Progress.json");
+                try { startActivityForResult(intent,SAVE); } catch(RuntimeException e) { pendingExport=null; message("Exportul nu a putut fi deschis."); }
+            });
+        }
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        if (requestCode == OPEN && picker != null) {
+            ValueCallback<Uri[]> cb=picker; picker=null; cb.onReceiveValue(uri==null?null:new Uri[]{uri});
+        } else if (requestCode == SAVE) {
+            String json=pendingExport; pendingExport=null;
+            if (uri == null || json == null) return;
+            try (OutputStream out=getContentResolver().openOutputStream(uri,"wt")) {
+                if(out==null) throw new java.io.IOException("No output stream");
+                out.write(json.getBytes(StandardCharsets.UTF_8)); message("Progres exportat.");
+            } catch(Exception e) { message("Export nereușit. Încearcă din nou."); }
+        }
+    }
+    @Override protected void onDestroy() {
+        if(picker!=null){picker.onReceiveValue(null);picker=null;}
+        if(web!=null){web.removeJavascriptInterface("SparkAndroid");web.destroy();web=null;}
+        super.onDestroy();
+    }
+}

@@ -1,0 +1,68 @@
+name: SPARK RC2 isolated APK
+on:
+  push:
+    branches:
+      - spark/rc2-android-build-20261201
+    paths:
+      - 'spark-rc2-android/**'
+      - '.github/workflows/spark-rc2-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact approved RC2 HTML
+        run: |
+          echo 'b3174113d1d9f706661673061a62b95d082f46af6cb70ff458eaf8f13f2b734c  spark-rc2-android/app/src/main/assets/index.html' | sha256sum -c -
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure Android SDK tools
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
+            sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Build debug APK once
+        run: gradle -p spark-rc2-android assembleDebug --no-daemon
+      - name: Verify signature, package and exact embedded asset
+        run: |
+          mkdir -p dist
+          cp spark-rc2-android/app/build/outputs/apk/debug/app-debug.apk dist/SPARK_Memory_RC2.apk
+          apk=dist/SPARK_Memory_RC2.apk
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee dist/signature.txt
+          "$bt/zipalign" -c 4 "$apk"
+          "$bt/aapt" dump badging "$apk" | tee dist/badging.txt
+          "$bt/aapt" dump permissions "$apk" | tee dist/permissions.txt
+          grep -F "package: name='ro.spark.memory'" dist/badging.txt
+          grep -F "sdkVersion:'23'" dist/badging.txt
+          grep -F "targetSdkVersion:'35'" dist/badging.txt
+          if grep -Eq 'android.permission.(INTERNET|RECORD_AUDIO)' dist/permissions.txt; then exit 1; fi
+          python3 - <<'PY'
+          import hashlib, zipfile
+          with zipfile.ZipFile("dist/SPARK_Memory_RC2.apk") as z:
+              assert z.testzip() is None
+              assert {"AndroidManifest.xml", "classes.dex", "assets/index.html"} <= set(z.namelist())
+              h = hashlib.sha256(z.read("assets/index.html")).hexdigest()
+              assert h == "b3174113d1d9f706661673061a62b95d082f46af6cb70ff458eaf8f13f2b734c", h
+              print("APK CRC, DEX and approved asset SHA256: PASS", h)
+          PY
+          (cd dist && sha256sum SPARK_Memory_RC2.apk > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-RC2-Android-debug
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
