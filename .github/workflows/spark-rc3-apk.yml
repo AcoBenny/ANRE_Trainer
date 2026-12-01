@@ -10,7 +10,8 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.event.head_commit.message == 'build(spark): authorize one isolated RC3 APK and reconcile bank scope'
+    if: >-
+      github.event.head_commit.message == 'SPARK RC3 authorized build 20261201'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
