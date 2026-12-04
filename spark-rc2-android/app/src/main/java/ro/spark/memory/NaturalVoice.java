@@ -16,7 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -66,7 +66,7 @@ final class NaturalVoice {
             if(all!=null)for(Voice v:all){
                 if(v.getLocale()!=null&&"ro".equals(v.getLocale().getLanguage())&&!v.isNetworkConnectionRequired()&&(v.getFeatures()==null||!v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)))out.add(v);
             }
-            out.sort(Comparator.comparing(Voice::getName));
+            Collections.sort(out,(a,b)->a.getName().compareTo(b.getName()));
         }catch(RuntimeException ignored){}
         return out;
     }
@@ -100,7 +100,7 @@ final class NaturalVoice {
         @JavascriptInterface public void speak(String id,String text,double rate,String name){
             host.runOnUiThread(()->{
                 if(!eligible()||id==null||!id.matches("nv-[0-9]+-[0-9]+-[0-9]+")||id.length()>100)return;
-                if(text==null||text.trim().isEmpty()||text.length()>3500||!Double.isFinite(rate)||rate<0.7||rate>1.3||!ready||tts==null){emit(id,"error");return;}
+                if(text==null||text.trim().isEmpty()||text.length()>3500||(Double.isNaN(rate)||Double.isInfinite(rate))||rate<0.7||rate>1.3||!ready||tts==null){emit(id,"error");return;}
                 cancelCurrent();
                 Voice selected=null;for(Voice v:voices()){if(name==null||name.isEmpty()||name.equals(v.getName())){selected=v;break;}}
                 try{

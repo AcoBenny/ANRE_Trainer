@@ -10,3 +10,6 @@ Original deterministic Romanian normalization and ReadPlan, displayed A/B/C sequ
 
 ## Next
 Build one isolated APK only with applicable authorization and confirmed runner cost; native compile/API23-35 and UI verification, original 582 cards / all grades / quick test 25/18 / persistence and no answer leak regression. Physical RO airplane mode, audio focus interruption, stop, speed, question change, option order, missing voice. Compare frozen RO technical corpus with actual paired audio for system baseline vs Piper vs Supertonic 3 INT8; exact model/license/ABI/digest and measured resource qualification before activation. Add STT after reading milestone. No automatic progression or full duplex yet.
+
+## Targeted post-review correction
+API23 compatibility: avoid API24-only List.sort/Comparator.comparing/Double.isFinite calls. Three actual image-only questions CF-ELECTROTEHNICA-023/024/025 have nine blank option strings and diagrams; the reader speaks the question and explicitly directs the user to the visible images, never guesses option/image mapping or answers. Reran exact updated emitted JS/test source in V8: 52/52 PASS. Native build and physical Android remain NOT_RUN. Keys are structurally valid A/B/C, not an educational or diagram mapping audit. No HTML or original content changes.

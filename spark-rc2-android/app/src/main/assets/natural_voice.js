@@ -35,7 +35,8 @@ const makeCore=function makeCore(){
     if(!snapshot||typeof snapshot.key!=="string"||!snapshot.key)return [];
     const make=(semanticKind,original,pause)=>({semanticKind,original,spoken:normalize(original).text,pauseAfterMs:pause});
     if(kind==="feedback")return snapshot.submitted&&Array.isArray(snapshot.feedback)?snapshot.feedback.filter(x=>typeof x==="string"&&x.trim()).map(x=>make("feedback",x,400)):[];
-    if(typeof snapshot.question!=="string"||!snapshot.question.trim()||!Array.isArray(snapshot.options)||snapshot.options.length!==3||!snapshot.options.every((o,i)=>o.label==="ABC"[i]&&typeof o.text==="string"&&o.text.trim()))return [];
+    if(typeof snapshot.question!=="string"||!snapshot.question.trim()||!Array.isArray(snapshot.options)||snapshot.options.length!==3||!snapshot.options.every((o,i)=>o.label==="ABC"[i]&&typeof o.text==="string"))return [];
+    if(snapshot.options.some(o=>!o.text.trim()))return snapshot.hasMedia?[make("question",snapshot.question,650),make("notice","Variantele includ elemente fără text. Consultă imaginile și variantele din aplicație; nu pot identifica vocal schema corectă.",400)]:[];
     return [make("question",snapshot.question,650),...snapshot.options.map(o=>make("option","Varianta "+o.label+": "+o.text,450))];
   }
   function controller(engine,notify,schedule=(fn,ms)=>setTimeout(fn,ms),unschedule=id=>clearTimeout(id)){
@@ -45,7 +46,7 @@ const makeCore=function makeCore(){
     function next(){
       if(!active)return;const item=active.items[active.index];if(!item){active=null;notify("Citire terminată");return;}
       active.id="nv-"+active.epoch+"-"+active.index+"-"+active.nonce;const id=active.id;
-      notify("Se citește: "+(item.semanticKind==="option"?"variantă":item.semanticKind==="question"?"întrebare":"feedback"));
+      notify("Se citește: "+(item.semanticKind==="option"?"variantă":item.semanticKind==="question"?"întrebare":item.semanticKind==="notice"?"notă":"feedback"));
       timer=schedule(()=>{timer=null;if(active&&active.id===id)stop("Motorul vocal nu a confirmat finalizarea. Reîncearcă.");},120000);
       try{engine.speak(id,item.spoken,active.rate,active.voice);}catch(e){stop("Motor vocal indisponibil");}
     }
@@ -69,10 +70,10 @@ const installUi=function installUi(core){
   const def=el("option","Voce automată");def.value="";voice.appendChild(def);
   [read,feedback,stop,probe,speed,voice,status].forEach(e=>panel.appendChild(e));header.appendChild(panel);
   const c=core.controller({speak:(id,t,r,v)=>bridge.speak(id,t,r,v),stop:id=>bridge.stop(id)},t=>{status.textContent=t;});let available=false;
-  function snapshot(){const question=learn.querySelector(".question");if(!question)return null;const opts=Array.from(learn.querySelectorAll(".answers .answer")).map(b=>({label:b.querySelector(".letter")?.textContent?.trim(),text:b.querySelector("span:nth-child(2)")?.textContent?.trim()}));const f=learn.querySelector(".feedback");const parts=f?Array.from(f.children).filter(e=>e.tagName==="STRONG"||e.tagName==="P").map(e=>e.textContent.trim()).filter(Boolean):[];return {key:question.textContent+"|"+opts.map(x=>x.label+":"+x.text).join("|"),question:question.textContent.trim(),options:opts,submitted:!!f,feedback:parts};}
+  function snapshot(){const question=learn.querySelector(".question");if(!question)return null;const opts=Array.from(learn.querySelectorAll(".answers .answer")).map(b=>({label:b.querySelector(".letter")?.textContent?.trim(),text:b.querySelector("span:nth-child(2)")?.textContent?.trim()}));const f=learn.querySelector(".feedback");const parts=f?Array.from(f.children).filter(e=>e.tagName==="STRONG"||e.tagName==="P").map(e=>e.textContent.trim()).filter(Boolean):[];return {key:question.textContent+"|"+opts.map(x=>x.label+":"+x.text).join("|"),question:question.textContent.trim(),options:opts,submitted:!!f,feedback:parts,hasMedia:!!learn.querySelector(".imgwrap img")};}
   function update(){const s=snapshot();read.disabled=!available||!s;feedback.disabled=!available||!s?.submitted;}
   window.AnreNaturalVoice={event:(id,kind)=>c.event(id,kind),cancel:()=>c.stop(),voices:names=>{available=Array.isArray(names)&&names.length>0;while(voice.options.length>1)voice.remove(1);if(available)for(const name of names){const o=el("option",name);o.value=name;voice.appendChild(o);}status.textContent=available?"Voce RO declarată offline disponibilă.":"Nu există voce RO offline disponibilă. Verifică motorul din setările Android.";update();}};
-  read.onclick=()=>c.start(core.plan(snapshot()),Number(speed.value),voice.value);feedback.onclick=()=>c.start(core.plan(snapshot(),"feedback"),Number(speed.value),voice.value);stop.onclick=()=>c.stop();probe.onclick=()=>bridge.probe();
+  read.onclick=()=>c.start(core.plan(snapshot()),Number(speed.value),voice.value);feedback.onclick=()=>c.start(core.plan(snapshot(),"feedback"),Number(speed.value),voice.value);stop.onclick=()=>c.stop();probe.onclick=()=>{c.stop();bridge.probe();};
   speed.onchange=voice.onchange=()=>c.stop("Setări voce schimbate. Apasă Citește.");
   const observer=new MutationObserver(()=>{c.stop("Întrebarea s-a schimbat.");update();});observer.observe(learn,{childList:true,subtree:true,characterData:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)c.stop();});
