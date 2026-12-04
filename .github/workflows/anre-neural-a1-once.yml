@@ -1,0 +1,48 @@
+name: ANRE A1 neural packages data-only
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-neural-a1-once.yml'
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.event.head_commit.message == 'ANRE NEURAL A1 authorized data-only 20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact activation and source
+        run: |
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/anre-neural-a1-once.yml'
+          cmp .github/ci-templates/anre-neural-a1-once.yml .github/workflows/anre-neural-a1-once.yml
+          test "$(git hash-object spark-rc2-android/neural-lab/packages.json)" = '02bcbd15d7c2c116d43e7d8c51f364a50a0ca313'
+          test "$(git hash-object spark-rc2-android/neural-lab/verify_packages.py)" = '97febb26c4865f25bb2c73451be7e52eb07bbb2a'
+          test "$(git hash-object spark-rc2-android/neural-lab/test_verify_packages.py)" = '396d9b0f99696cf65e22eba8af08ed70083021ad'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+      - name: Inspect exact public packages without native execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd spark-rc2-android/neural-lab
+          python3 -m unittest -v test_verify_packages.py
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-time 150 --connect-timeout 20 --max-filesize 52411426 -o "$tmp/sherpa-onnx-2.0.3.aar" 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar'
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-time 180 --connect-timeout 20 --max-filesize 128774318 -o "$tmp/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2" 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2'
+          mkdir -p report
+          python3 inspect_native_data.py "$tmp" > report/inspection.json
+          python3 -c 'import json; d=json.load(open("report/inspection.json")); print(d["status"]); print(d["abi_16k_static"]); print(d["class_inventory"]); print("native/license gate:",d["license_and_native_admission"])'
+          (cd report && sha256sum inspection.json > SHA256SUMS.txt)
+          test "$(du -sb report | cut -f1)" -le 1048576
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANRE-A1-neural-data-evidence
+          path: spark-rc2-android/neural-lab/report/
+          if-no-files-found: error
+          retention-days: 1
