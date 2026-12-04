@@ -12,3 +12,6 @@ Run verify_packages.py with a directory containing two exact published artifacts
 
 ## Local fixture evidence
 Exact verify_packages.py Git blob 97febb26c4865f25bb2c73451be7e52eb07bbb2a reproduced locally. Python unittest: 13/13 PASS on synthetic files; test source blob 396d9b0f99696cf65e22eba8af08ed70083021ad. Positive digest/inventory, negative missing, mismatch, traversal, symlink, ambiguous/split model paths and missing JNI. No real AAR/model bytes inspected; local DNS failed, no authorized new runner. Kotlin adapter source only, not compiled. Physical/audio/license closure remain HOLD. No additional CI spending.
+
+## A1 owner GO — single data-only job
+Owner approved GitHub Actions for A1. Scope selected: one public standard Linux job, maximum 12 minutes, two pinned packages 181185744 bytes as ephemeral data, no native execution or APK build; report <=1 MiB, retention one day. Compute free for public standard runner; actual storage charge not observed. Reuse 13 fixture tests in same run. Inspect static ELF LOAD alignment, JNI and class inventory, notices, actual SHA256. These are data checks only; runtime/redistribution/physical audio remain HOLD. No rerun or second job under this slice.
