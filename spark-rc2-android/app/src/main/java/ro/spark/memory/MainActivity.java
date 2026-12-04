@@ -23,6 +23,7 @@ public final class MainActivity extends Activity {
     private static final String HOME = "file:///android_asset/index.html";
     private static final int OPEN = 10, SAVE = 11;
     private WebView web;
+    private NaturalVoice naturalVoice;
     private ValueCallback<Uri[]> picker;
     private String pendingExport;
     @Override public void onCreate(Bundle state) {
@@ -41,6 +42,7 @@ public final class MainActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new ExportBridge(), "SparkAndroid");
+        naturalVoice = new NaturalVoice(this,web,HOME);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !HOME.equals(request.getUrl().toString());
@@ -48,7 +50,8 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return !HOME.equals(url); }
             @Override public void onPageFinished(WebView view, String url) {
                 if (!HOME.equals(url)) return;
-                // The exact RC2 asset stays unchanged. Android uses a native save dialog instead of a blob download.
+                // The approved bank and HTML stay unchanged. Native adapters attach to this local page.
+                if(naturalVoice!=null)naturalVoice.inject();
                 view.evaluateJavascript("(function(){const b=document.getElementById('export');if(b)b.onclick=function(){SparkAndroid.saveProgress(JSON.stringify({lab:'SPARK-Memory-Edition',state:s,metrics:metric(s)},null,2));};})()", null);
             }
         });
@@ -98,7 +101,10 @@ public final class MainActivity extends Activity {
             } catch(Exception e) { message("Export nereușit. Încearcă din nou."); }
         }
     }
+    @Override protected void onResume() { super.onResume(); if(naturalVoice!=null)naturalVoice.foreground(true); }
+    @Override protected void onPause() { if(naturalVoice!=null)naturalVoice.foreground(false); super.onPause(); }
     @Override protected void onDestroy() {
+        if(naturalVoice!=null){naturalVoice.close();naturalVoice=null;}
         if(picker!=null){picker.onReceiveValue(null);picker=null;}
         if(web!=null){web.removeJavascriptInterface("SparkAndroid");web.destroy();web=null;}
         super.onDestroy();

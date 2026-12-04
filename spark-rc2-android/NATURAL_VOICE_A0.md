@@ -1,0 +1,12 @@
+# ANRE NATURAL VOICE A0 | candidate 2026-12-05
+
+Owner requested implementation. ACP stable v0.2.5 GUIDED; native ACP NOT_RUN. Frozen RC3 base d96c28e6568d06b89f67838192bcee1c6a84d46a; protected HTML blob 0a1c44bee45260b385e0a0f3825dd7492f3d982c. This source-only isolated branch leaves existing APK, official keys, bank, grading, progress, main and existing RC3 branch unchanged. No paid Actions or release.
+
+## Implemented
+Original deterministic Romanian normalization and ReadPlan, displayed A/B/C sequence, explicit post-answer feedback, rate/voice controls, cancellation and callback IDs, no grading or navigation effects. Android system TTS adapter selects only available Romanian non-network-declared voices, denies missing voices, bounded input, audio focus and foreground gating. This does not prove offline behavior, naturalness or physical STOP. No STT/microphone permission, external model downloads, LLM or network permission. Supertonic/Piper remain separate candidate adapters with exact package, license, runtime and physical benchmark HOLD.
+
+## Evidence
+49/49 focused deterministic assertions executed in V8 on functions emitted verbatim into natural_voice.js and tests/natural_voice.test.cjs; test file can be rerun using Node. 582 unique actual RC3 cards, answer keys all A/B/C with text, 2319 nonempty question/option strings scanned, 809 normalized differences, 9 empty source fields, 0 strings beyond segment cap. Scan is not semantic adjudication; no 822-ID claim. Existing RC3 contains 582 unique cards, distinct from broader ANRE 822-route inventory. No native build, Android instrumentation, WebView UI, actual audio/airplane, independent QA or APK evidence; NOT_RUN. The original HTML remains exact, including storage key and scoring functions. Do not equate this with full corpus/education QA.
+
+## Next
+Build one isolated APK only with applicable authorization and confirmed runner cost; native compile/API23-35 and UI verification, original 582 cards / all grades / quick test 25/18 / persistence and no answer leak regression. Physical RO airplane mode, audio focus interruption, stop, speed, question change, option order, missing voice. Compare frozen RO technical corpus with actual paired audio for system baseline vs Piper vs Supertonic 3 INT8; exact model/license/ABI/digest and measured resource qualification before activation. Add STT after reading milestone. No automatic progression or full duplex yet.
