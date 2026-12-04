@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "scope": "data-only qualification; no execution or redistribution admission",
+  "revision": "cbb3475fec736d2818e0024897c76ccb28b93d01",
+  "run": 47450843086,
+  "job": 145451900859,
+  "attempt": 1,
+  "conclusion": "success",
+  "fixtures": "13/13 PASS",
+  "artifact": {
+    "id": 15901647857,
+    "bytes": 2415,
+    "sha256": "1ecc7ab9acfba0200fb691e2817168145bb91a978b62105e4dc6c3a8e6bf6e11",
+    "report_sha256": "010d2dccf43880ae08808ae0231398be262da9e65225e7405e03e8263f46b9c7",
+    "downloaded_zip_crc": "PASS",
+    "retention_days": 1
+  },
+  "packages": {
+    "runtime": {
+      "bytes": 52411426,
+      "sha256": "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50"
+    },
+    "model": {
+      "bytes": 128774318,
+      "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
+      "expanded_bytes": 145316356,
+      "files": {
+        "duration_predictor.int8.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "text_encoder.int8.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "tts.json": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+        "unicode_indexer.bin": "8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30",
+        "vector_estimator.int8.onnx": "20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd",
+        "vocoder.int8.onnx": "e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152",
+        "voice.bin": "67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8"
+      }
+    }
+  },
+  "static": {
+    "abi_16k_load_segments": {
+      "arm64-v8a": true,
+      "armeabi-v7a": true,
+      "x86": true,
+      "x86_64": true
+    },
+    "jni_files": 16,
+    "classes_present": 6,
+    "aar_notice_matches": 0,
+    "jar_notice_matches": 0
+  },
+  "license": {
+    "model_archive_notice": {
+      "type": "MIT",
+      "bytes": 1070,
+      "sha256": "0dfe0d0ba84416fe3879d9a34f4909d8d0137c78d1e95834177b0414ac096fa2"
+    },
+    "upstream_model": "OpenRAIL-M",
+    "upstream": "https://huggingface.co/Supertone/supertonic-3",
+    "downstream": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
+    "status": "HOLD; downstream README states model OpenRAIL-M; MIT file is not proof of relicensing model weights. Obtain exact provenance, comply with upstream model terms and assemble runtime notices before redistribution."
+  },
+  "native_execution": "NOT_RUN",
+  "apk_build": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "compute_usd": 0,
+  "storage_billing": "NOT_VERIFIED",
+  "jobs_consumed": 1
+}
