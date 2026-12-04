@@ -39,3 +39,6 @@ PY
 test "$(stat -c %s "$apk")" -le 10485760
 (cd dist/voice-a0 && sha256sum SPARK_NaturalVoice_A0.apk > SHA256SUMS.txt)
 cat dist/voice-a0/SHA256SUMS.txt
+# Cap the complete upload payload, leaving 1 MiB for ZIP overhead.
+test "$(find dist/voice-a0 -type f | wc -l)" -eq 5
+test "$(du -sb dist/voice-a0 | cut -f1)" -le 9437184
