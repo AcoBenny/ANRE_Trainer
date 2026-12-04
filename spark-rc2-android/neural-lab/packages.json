@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "CANDIDATE_NOT_ADMITTED",
+  "runtime": {
+    "version": "2.0.3",
+    "sourceCommit": "38016c6e0622e90bf417c35e8b47e0eb805af417",
+    "license": "Apache-2.0 source; bundled component notices pending",
+    "file": "sherpa-onnx-2.0.3.aar",
+    "bytes": 52411426,
+    "sha256": "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar"
+  },
+  "model": {
+    "name": "Supertonic 3 INT8",
+    "license": "OpenRAIL-M; exact derivative notices pending",
+    "file": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+    "bytes": 128774318,
+    "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+    "required": [
+      "duration_predictor.int8.onnx",
+      "text_encoder.int8.onnx",
+      "vector_estimator.int8.onnx",
+      "vocoder.int8.onnx",
+      "tts.json",
+      "unicode_indexer.bin",
+      "voice.bin"
+    ]
+  },
+  "evidence": {
+    "releaseMetadata": "OBSERVED",
+    "downloadedBytes": "NOT_RUN",
+    "archiveInspection": "NOT_RUN",
+    "androidAbi": "NOT_RUN",
+    "nativeExecution": "NOT_RUN",
+    "physicalAudio": "NOT_RUN"
+  }
+}
