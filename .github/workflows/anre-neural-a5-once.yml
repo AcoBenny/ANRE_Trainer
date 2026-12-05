@@ -1,0 +1,102 @@
+name: ANRE A5 isolated audit and package
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-neural-a5-once.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'ANRE NEURAL A5 authorized isolated qualification 20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact activation and frozen source
+        run: |
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/anre-neural-a5-once.yml'
+          cmp .github/ci-templates/anre-neural-a5-once.yml .github/workflows/anre-neural-a5-once.yml
+          test "$(git hash-object spark-rc2-android/neural-lab/audit_a5.py)" = 'c8d075fae94005d51cd29ef23f736bb2d4036e5a'
+          test "$(git hash-object spark-rc2-android/neural-lab/package_variant_scratch.sh)" = 'e638b82ee6297b7487f1c5630394e0f9fd5f9801'
+          test "$(git hash-object spark-rc2-android/neural-lab/LICENSE_INVENTORY.json)" = '15283e0218095590b73bb5d2ec56f5d561bbc673'
+          test "$(git hash-object spark-rc2-android/neural-lab/packages.json)" = '02bcbd15d7c2c116d43e7d8c51f364a50a0ca313'
+          test "$(git hash-object spark-rc2-android/neural-lab/verify_packages.py)" = '97febb26c4865f25bb2c73451be7e52eb07bbb2a'
+          test "$(git hash-object spark-rc2-android/neural-lab/A1_DATA_RECEIPT.json)" = '2c8839a09874611c5bf250626f1b425cd36072f3'
+          test "$(git hash-object spark-rc2-android/neural-lab/WarmEngine.java)" = 'cf3bd3e5c7b488900c82d4c25006bca00b16f983'
+          test "$(git hash-object spark-rc2-android/neural-lab/WarmEngineTest.java)" = '10e3855b6a2b6d5d8c78c6154d85a0898cc33ac9'
+          test "$(git hash-object spark-rc2-android/neural-lab/SupertonicProbe.kt)" = '1a1ae7af2128f65f104cb8261ec0725d66d36348'
+          test "$(git hash-object spark-rc2-android/neural-lab/NeuralPlaybackWorker.kt)" = '598ae34f48c1385b22e3d2d4bf181975be597cc9'
+          test "$(git hash-object spark-rc2-android/neural-lab/NeuralEntry.kt)" = '297c6bee960d4317bf83e8131c7004cc2e702f99'
+          test "$(git hash-object spark-rc2-android/neural-lab/ModelStore.java)" = '3387b7dcb7115008ea20bdb68ef1af9b8034340e'
+          test "$(git hash-object spark-rc2-android/neural-lab/ModelStoreTest.java)" = 'a840e57f6c884b239bf3843d45dfedbf3017c997'
+          test "$(git hash-object spark-rc2-android/neural-lab/PlaybackGate.java)" = '228f9e24e1c48a16930b8a493b0230471c8a402f'
+          test "$(git hash-object spark-rc2-android/neural-lab/PlaybackGateTest.java)" = '0992e9f9070f13ac632d20caa93c81eb5d723639'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/NaturalVoice.java)" = '78ef381dab65f24571216f62cb55b11dec1b1d7c'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/MainActivity.java)" = '9b29cef2a782e1632a3695daead8bb0581fb950e'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/natural_voice.js)" = 'e2357a3e8b38eb69724f41397cc515c49d915132'
+          test "$(git hash-object spark-rc2-android/neural-lab/collect_a5_provenance.py)" = 'e8be5f77af6cd05352089154debf65c610dc446b'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          grep -Fq 'NEURAL_ADMITTED = false' spark-rc2-android/neural-lab/variant/NaturalVoice.java
+      - name: Verify binary provenance and public notices as data
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/a5-inputs" "$RUNNER_TEMP/a5-report"
+          cd "$RUNNER_TEMP/a5-inputs"
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-time 120 --connect-timeout 20 --max-filesize 52411426 -o sherpa.aar 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar'
+          echo '4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50  sherpa.aar' | sha256sum -c -
+          cd "$GITHUB_WORKSPACE/spark-rc2-android/neural-lab"
+          python3 audit_a5.py --self-test
+          if curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-time 120 --connect-timeout 20 --max-filesize 33765715 -o "$RUNNER_TEMP/a5-inputs/ort.zip" 'https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/onnxruntime-android-1.28.2.zip' && (cd "$RUNNER_TEMP/a5-inputs" && echo '01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d  ort.zip' | sha256sum -c -); then
+            if python3 audit_a5.py "$RUNNER_TEMP/a5-inputs/sherpa.aar" "$RUNNER_TEMP/a5-inputs/ort.zip" > "$RUNNER_TEMP/a5-report/native.json"; then
+              cat "$RUNNER_TEMP/a5-report/native.json"
+            else
+              rm -f "$RUNNER_TEMP/a5-report/native.json"
+              echo 'A5_NATIVE_AUDIT=HOLD' | tee "$RUNNER_TEMP/a5-report/native-hold.txt"
+            fi
+          else
+            rm -f "$RUNNER_TEMP/a5-inputs/ort.zip"
+            echo 'A5_ORT_DOWNLOAD=HOLD' | tee "$RUNNER_TEMP/a5-report/native-hold.txt"
+          fi
+          python3 collect_a5_provenance.py "$RUNNER_TEMP/a5-report" "$RUNNER_TEMP/a5-inputs/ort.zip"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure SDK and packaging tools
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/zipalign" ]; then
+            sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Assemble verify and discard disabled scratch APK
+        run: |
+          set -euo pipefail
+          bash -n spark-rc2-android/neural-lab/package_variant_scratch.sh
+          bash spark-rc2-android/neural-lab/package_variant_scratch.sh "$RUNNER_TEMP/a5-inputs/sherpa.aar" | tee "$RUNNER_TEMP/a5-report/packaging.txt"
+      - name: Validate bounded report payload
+        id: report
+        if: always()
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/a5-report"
+          test -z "$(find . -type f ! -name '*.txt' ! -name '*.json' -print)"
+          test "$(du -sb . | cut -f1)" -le 2097152
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.report.outcome == 'success'
+        with:
+          name: ANRE-A5-qualification-report-only
+          path: ${{ runner.temp }}/a5-report/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Cleanup downloaded inputs
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/a5-inputs"
