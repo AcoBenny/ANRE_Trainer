@@ -28,6 +28,11 @@ node --check "$tmp/app/src/main/assets/natural_voice.js"
 node "$HERE/handsfree_session.test.cjs"
 node "$HERE/unified/handsfree_session.test.cjs"
 node "$HERE/unified/unified_helpers.test.cjs"
+node "$HERE/unified/voice_host.test.cjs"
+# Exercise original natural-voice regression on the modified overlay.
+mkdir -p "$tmp/tests"
+cp "$APP/tests/natural_voice.test.cjs" "$tmp/tests/"
+node "$tmp/tests/natural_voice.test.cjs"
 mkdir "$tmp/fixtures"
 javac --release 8 -d "$tmp/fixtures" "$HERE/unified/"{SttMetrics,SttMetricsTest}.java
 java -cp "$tmp/fixtures" ro.spark.memory.stt.lab.SttMetricsTest
