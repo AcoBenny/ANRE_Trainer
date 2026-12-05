@@ -1,0 +1,64 @@
+name: ANRE A6B isolated STT lab
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-stt-a6b-once.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.head_commit.message == 'ANRE STT A6B authorized isolated build 20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact activation and frozen source
+        run: |
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/anre-stt-a6b-once.yml'
+          cmp .github/ci-templates/anre-stt-a6b-once.yml .github/workflows/anre-stt-a6b-once.yml
+          test "$(git hash-object spark-rc2-android/stt-lab/AndroidSpeechProbe.java)" = '8ae1fdab906d43626fb855bafea5ea7efc7e4fa9'
+          test "$(git hash-object spark-rc2-android/stt-lab/SpeechLabActivity.java)" = '1fa112c1d4653ce8bd41f9f630211566c82daa8f'
+          test "$(git hash-object spark-rc2-android/stt-lab/variant/MainActivity.java)" = 'aa5e7ae097523bbe3049ef57533e5b97c5b6b00a'
+          test "$(git hash-object spark-rc2-android/stt-lab/variant/AndroidManifest.xml)" = 'e076d0f7b5b419f56886de3c1906d8d0a6b110cb'
+          test "$(git hash-object spark-rc2-android/stt-lab/variant/build.gradle)" = 'c46aa71263bb1da9dfac8c6b249fc3e104122010'
+          test "$(git hash-object spark-rc2-android/stt-lab/build_stt_lab.sh)" = 'd4dcb31e14dcdd4d8b75b34d6a1fd8d3cfb100d4'
+          test "$(git hash-object spark-rc2-android/app/src/main/java/ro/spark/memory/NaturalVoice.java)" = 'db95e3994ef9b09f6919ae7bd702dfc97b028373'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/natural_voice.js)" = 'eb5067432040778c6c649a0a5030e98581e129d0'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          test "$(git hash-object spark-rc2-android/build.gradle)" = 'e5ce0d95c7f5f20385cd3f1bbfe77db777662d94'
+          test "$(git hash-object spark-rc2-android/settings.gradle)" = '6cb555547118159ec4d267da202ecbeafd10ab94'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure SDK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/zipalign" ]; then
+            sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Compile isolated APK and verify
+        run: |
+          set -euo pipefail
+          bash -n spark-rc2-android/stt-lab/build_stt_lab.sh
+          node spark-rc2-android/tests/natural_voice.test.cjs
+          bash spark-rc2-android/stt-lab/build_stt_lab.sh "$RUNNER_TEMP/stt-lab-output"
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          cat "$RUNNER_TEMP/stt-lab-output/SHA256SUMS.txt"
+          test "$(find "$RUNNER_TEMP/stt-lab-output" -type f | wc -l)" -eq 4
+          test "$(du -sb "$RUNNER_TEMP/stt-lab-output" | cut -f1)" -le 9437184
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-STT-Lab-A6B-debug
+          path: ${{ runner.temp }}/stt-lab-output/
+          if-no-files-found: error
+          retention-days: 1
