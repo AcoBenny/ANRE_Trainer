@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "scope": "Exact source license identities observed via GitHub contents API; source candidates, not binary closure. Full texts not copied into this checkpoint.",
+  "model": {
+    "upstream": "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE",
+    "license": "OpenRAIL-M",
+    "converted_revision": "cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4",
+    "observed_match": {
+      "file": "duration_predictor.int8.onnx",
+      "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"
+    },
+    "remaining": "6 of 7 downstream identities not accessible in web. Require exact bytes or authoritative SHA256 metadata; do not infer from model name."
+  },
+  "onnxruntime": {
+    "version": "1.28.2",
+    "url": "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/onnxruntime-android-1.28.2.zip",
+    "sha256": "01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d",
+    "status": "HOLD; upstream exact tag LICENSE/ThirdPartyNotices lookup returned 404; use actual pinned ORT ZIP for notices and binary identity"
+  },
+  "notices": [
+    {
+      "name": "sherpa-onnx",
+      "repo": "k2-fsa/sherpa-onnx",
+      "ref": "38016c6e0622e90bf417c35e8b47e0eb805af417",
+      "path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/blob/38016c6e0622e90bf417c35e8b47e0eb805af417/LICENSE"
+    },
+    {
+      "name": "kotlin",
+      "repo": "JetBrains/kotlin",
+      "ref": "v2.0.21",
+      "path": "license/LICENSE.txt",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "source": "https://github.com/JetBrains/kotlin/blob/v2.0.21/license/LICENSE.txt"
+    },
+    {
+      "name": "kotlin-notice",
+      "repo": "JetBrains/kotlin",
+      "ref": "v2.0.21",
+      "path": "license/NOTICE.txt",
+      "blob": "80dbbefa483f605b7e69a1458f9f66b277b61988",
+      "source": "https://github.com/JetBrains/kotlin/blob/v2.0.21/license/NOTICE.txt"
+    },
+    {
+      "name": "kaldi-native-fbank",
+      "repo": "csukuangfj/kaldi-native-fbank",
+      "ref": "v1.23.1",
+      "path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "source": "https://github.com/csukuangfj/kaldi-native-fbank/blob/v1.23.1/LICENSE"
+    },
+    {
+      "name": "kaldi-native-io",
+      "repo": "csukuangfj/kaldi_native_io",
+      "ref": "v1.23.2",
+      "path": "LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "source": "https://github.com/csukuangfj/kaldi_native_io/blob/v1.23.2/LICENSE"
+    },
+    {
+      "name": "kissfft",
+      "repo": "mborgerding/kissfft",
+      "ref": "febd4caeed32e33ad8b2e0bb5ea77542c40f18ec",
+      "path": "COPYING",
+      "blob": "6b4b622e7bd7053be8531deaf4242603bca4c85b",
+      "source": "https://github.com/mborgerding/kissfft/blob/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/COPYING"
+    },
+    {
+      "name": "openfst",
+      "repo": "csukuangfj/openfst",
+      "ref": "v1.8.5-2026-07-09",
+      "path": "COPYING",
+      "blob": "d0d7ee0b8011b1a38155219ba1497e03238c5faa",
+      "source": "https://github.com/csukuangfj/openfst/blob/v1.8.5-2026-07-09/COPYING"
+    },
+    {
+      "name": "utf8proc",
+      "repo": "JuliaStrings/utf8proc",
+      "ref": "v2.12.0",
+      "path": "LICENSE.md",
+      "blob": "f18b1f3abdcb55e82ecdd84f476e7f366b00183b",
+      "source": "https://github.com/JuliaStrings/utf8proc/blob/v2.12.0/LICENSE.md"
+    },
+    {
+      "name": "kaldifst",
+      "repo": "k2-fsa/kaldifst",
+      "ref": "v1.9.0",
+      "path": "LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "source": "https://github.com/k2-fsa/kaldifst/blob/v1.9.0/LICENSE"
+    },
+    {
+      "name": "kaldi-decoder",
+      "repo": "k2-fsa/kaldi-decoder",
+      "ref": "v0.4.0",
+      "path": "LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "source": "https://github.com/k2-fsa/kaldi-decoder/blob/v0.4.0/LICENSE"
+    },
+    {
+      "name": "kaldi-hmm-gmm",
+      "repo": "csukuangfj/kaldi-hmm-gmm",
+      "ref": "v1.2.1",
+      "path": "LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "source": "https://github.com/csukuangfj/kaldi-hmm-gmm/blob/v1.2.1/LICENSE"
+    },
+    {
+      "name": "simple-sentencepiece",
+      "repo": "pkufool/simple-sentencepiece",
+      "ref": "v0.7",
+      "path": "LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "source": "https://github.com/pkufool/simple-sentencepiece/blob/v0.7/LICENSE"
+    },
+    {
+      "name": "json",
+      "repo": "nlohmann/json",
+      "ref": "v3.12.0",
+      "path": "LICENSE.MIT",
+      "blob": "a1dacc8dbbd907c4b622ff1f08e279c27465dcbc",
+      "source": "https://github.com/nlohmann/json/blob/v3.12.0/LICENSE.MIT"
+    },
+    {
+      "name": "hclust-cpp",
+      "repo": "csukuangfj/hclust-cpp",
+      "ref": "2026-02-25",
+      "path": "LICENSE",
+      "blob": "ab8b4db7d73569ad5dfaa282ca77541effebfb40",
+      "source": "https://github.com/csukuangfj/hclust-cpp/blob/2026-02-25/LICENSE"
+    },
+    {
+      "name": "websocketpp",
+      "repo": "zaphoyd/websocketpp",
+      "ref": "b9aeec6eaf3d5610503439b4fae3581d9aff08e8",
+      "path": "COPYING",
+      "blob": "14fb71561aaf24f8dbb94d3b4a4b3ddeb6829c46",
+      "source": "https://github.com/zaphoyd/websocketpp/blob/b9aeec6eaf3d5610503439b4fae3581d9aff08e8/COPYING"
+    },
+    {
+      "name": "asio",
+      "repo": "chriskohlhoff/asio",
+      "ref": "asio-1-24-0",
+      "path": "asio/LICENSE_1_0.txt",
+      "blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+      "source": "https://github.com/chriskohlhoff/asio/blob/asio-1-24-0/asio/LICENSE_1_0.txt"
+    }
+  ],
+  "remaining": [
+    "DT_NEEDED closure across 16 actual ELF libraries; ABI machine validation; Android API availability still separate.",
+    "Four libonnxruntime.so byte matches against pinned ORT ZIP and applicable license notices.",
+    "Static dependency and Gradle runtime classpath closure; source license inventory does not prove binary membership.",
+    "KissFFT COPYING points to BSD-3-Clause; collect full text; OpenFST COPYING refers to Apache-2.0 full text.",
+    "Model user acceptance and authoritative license text, not MIT for weights.",
+    "No native execution or APK distribution until admission."
+  ]
+}
