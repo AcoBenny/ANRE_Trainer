@@ -1,0 +1,167 @@
+package ro.spark.memory.neural.lab
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioTrack
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.min
+
+/**
+ * Lab only: no active app wiring or model/runtime admission.
+ * One caller-owned request ID per segment, on-screen opt-in. The caller must
+ * enforce foreground eligibility and discard stale callback IDs. The A0 system
+ * TTS must be stopped before submit. Never automatically replay after failure.
+ */
+class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe) {
+    private val gate = PlaybackGate()
+    private val executor = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+    private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private var closed = false
+    private var foreground = false
+
+    @Synchronized fun setForeground(value: Boolean) {
+        foreground = value
+        if (!value) gate.stop()
+    }
+
+    @Synchronized fun submit(id: String, text: String, speaker: Int, speed: Float,
+                             onResult: (String, PlaybackGate.Outcome) -> Unit): Boolean {
+        if (closed || !foreground || id.isBlank() || id.length > 100 ||
+            text.isBlank() || text.length > 1000 || speaker < 0 ||
+            !speed.isFinite() || speed !in 0.7f..1.3f) return false
+        val ticket = gate.begin() ?: return false
+        executor.execute {
+            var sink: PcmSink? = null
+            var hasFocus = false
+            var drained = false
+            val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+                if (change < 0) gate.stop(ticket)
+            }
+            try {
+                val result = probe.synthesize(text, speaker, speed, ticket.token())
+                if (result != null && !ticket.token().get()) {
+                    val current = PcmSink(result.sampleRate)
+                    sink = current
+                    if (!ticket.token().get()) {
+                        hasFocus = audio.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC,
+                            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+                        if (hasFocus && gate.start(ticket, current, Runnable { current.play() })) {
+                            drained = current.writeAndDrain(result.samples, ticket.token())
+                        }
+                    }
+                }
+            } catch (_: RuntimeException) {
+                // A failed segment is not a successful read.
+            } catch (_: LinkageError) {
+                // Native ABI/load failure; never retry the library automatically.
+            } finally {
+                try { sink?.dispose() } finally {
+                    if (hasFocus) runCatching { audio.abandonAudioFocus(focusListener) }
+                    val result = gate.finish(ticket, drained)
+                    main.post { onResult(id, result) }
+                }
+            }
+        }
+        return true
+    }
+
+    fun stop() = gate.stop()
+
+    @Synchronized fun close() {
+        if (closed) return
+        closed = true
+        foreground = false
+        gate.close()
+        executor.shutdown()
+    }
+}
+
+/** Worker owns release; STOP only mutes/flushes. All writes are nonblocking. */
+private class PcmSink(private val rate: Int) : PlaybackGate.Sink {
+    private val track: AudioTrack
+    private var stopped = false
+    private var disposed = false
+
+    init {
+        require(rate in 8000..48000)
+        val minBytes = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_16BIT)
+        require(minBytes > 0 && minBytes <= rate * 4)
+        val candidate = AudioTrack.Builder()
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setBufferSizeInBytes(maxOf(minBytes, rate / 5 * 2))
+            .setTransferMode(AudioTrack.MODE_STREAM).build()
+        if (candidate.state != AudioTrack.STATE_INITIALIZED) {
+            candidate.release()
+            error("AudioTrack not initialized")
+        }
+        track = candidate
+    }
+
+    @Synchronized fun play() {
+        check(!stopped && !disposed)
+        track.play()
+    }
+
+    @Synchronized private fun write(pcm: ShortArray, offset: Int, count: Int): Int {
+        if (stopped || disposed) return -1
+        return track.write(pcm, offset, count, AudioTrack.WRITE_NON_BLOCKING)
+    }
+
+    @Synchronized private fun played(): Long {
+        if (stopped || disposed) return -1L
+        return track.playbackHeadPosition.toLong() and 0xffffffffL
+    }
+
+    override fun stop() = synchronized(this) {
+        if (!stopped && !disposed) {
+            stopped = true
+            runCatching { track.pause() }
+            runCatching { track.flush() }
+        }
+    }
+
+    @Synchronized fun dispose() {
+        if (disposed) return
+        stop()
+        disposed = true
+        runCatching { track.release() }
+    }
+
+    fun writeAndDrain(samples: FloatArray, cancel: AtomicBoolean): Boolean {
+        require(samples.isNotEmpty() && samples.size.toLong() <= rate.toLong() * 180L)
+        val pcm = ShortArray(1024)
+        var offset = 0
+        val deadline = SystemClock.elapsedRealtime() + samples.size.toLong() * 1000L / rate + 5000L
+        while (offset < samples.size) {
+            if (cancel.get() || SystemClock.elapsedRealtime() > deadline) return false
+            val count = min(pcm.size, samples.size - offset)
+            for (i in 0 until count) {
+                val v = samples[offset + i]
+                require(v.isFinite())
+                pcm[i] = (v.coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+            }
+            val n = write(pcm, 0, count)
+            if (n < 0 || n > count) return false
+            if (n == 0) Thread.sleep(5) else offset += n
+        }
+        // "done" means playback head actually reached all frames, not merely queued.
+        while (!cancel.get() && SystemClock.elapsedRealtime() <= deadline) {
+            val position = played()
+            if (position < 0) return false
+            if (position >= samples.size.toLong()) return true
+            Thread.sleep(5)
+        }
+        return false
+    }
+}
