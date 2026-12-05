@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "scope": "isolated debug STT Lab build and downloaded artifact verification; physical STT NOT_RUN",
+  "revision": "3d7039e1a6a76b017c337c44404572f0ebfcb92c",
+  "run": 47502856891,
+  "job": 145620549595,
+  "attempt": 1,
+  "conclusion": "success",
+  "build_seconds": 34,
+  "artifact": {
+    "id": 15925517000,
+    "bytes": 477103,
+    "sha256": "99385d330aadca94e1c7ee23dff3336a7471eda6170ddb4e463da8a19c8eeb0c",
+    "downloaded_sha_match": true,
+    "zip_crc": "PASS",
+    "retention_days": 1,
+    "expires_at": "2026-12-06T09:11:22Z"
+  },
+  "apk": {
+    "name": "SPARK_STT_Lab.apk",
+    "bytes": 479404,
+    "sha256": "41b74b225227ae96069d220c5cc274ca1527b644fd4b635c2001497e74afce0b",
+    "downloaded_sha_match": true,
+    "crc": "PASS",
+    "package": "ro.spark.memory.rc3.sttlab",
+    "versionCode": 107,
+    "versionName": "1.0-rc3-stt-lab",
+    "minSdk": 23,
+    "targetSdk": 35,
+    "sign_v1": true,
+    "sign_v2": true,
+    "sign_v3": false,
+    "zipalign": "PASS",
+    "bank_sha256": "51dd79331226b4785c1337b038d3d30a869b03e1dc73b51dd2c88242e3051e4f",
+    "bank_identity": "PASS",
+    "permissions": [
+      "android.permission.RECORD_AUDIO"
+    ],
+    "native_libraries": 0,
+    "onnx_files": 0,
+    "launcher_badging_label": "",
+    "launcher_badging_icon": "",
+    "launcher_metadata_note": "aapt reports blank label and icon despite manifest label; physical launcher appearance unverified"
+  },
+  "tests": {
+    "a0_regression": "52/52 PASS",
+    "physical_install": "NOT_RUN",
+    "actual_stt_accuracy": "NOT_RUN",
+    "gboard_parity": "NOT_RUN",
+    "offline_language_support": "NOT_RUN"
+  },
+  "compute_usd": 0,
+  "storage_billing": "NOT_VERIFIED",
+  "jobs_consumed": 1,
+  "release": "NONE",
+  "next": "Owner installs isolated APK and compares RO local/system/Gboard in quiet/noise/overlap/airplane; A6C physical device gate, no scoring integration."
+}
