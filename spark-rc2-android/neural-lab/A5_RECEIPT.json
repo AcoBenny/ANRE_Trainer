@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "scope": "static ELF, provenance and disabled scratch APK packaging; not runtime or distribution admission",
+  "revision": "bdc0b99e591d4ca99fc860618a11d7f9f6042b4e",
+  "run": 47454455583,
+  "job": 145464254245,
+  "attempt": 1,
+  "conclusion": "success",
+  "report": {
+    "id": 15902868620,
+    "bytes": 51410,
+    "sha256": "b17590d5d1dac5d4ce3d94682f51d6bf5adc3ba2cfb0c9fff3f7367e730d931e",
+    "downloaded_crc": "PASS",
+    "manifest_entries_verified": 20,
+    "archive_entries": 21,
+    "retention_days": 1,
+    "expires_at": "2026-12-06T00:28:20Z",
+    "files": {
+      "native.json": "a8ea05f42c2629e03d7e593ec79e37ac9209b50fd3a476c2765c1583855a5a05",
+      "packaging.txt": "f9b20b4e83b93363fcf0d3a47a4216157a153f5f48e5ada591e1e5d2007b2a8c",
+      "provenance.json": "6bdf41c6c2a5405f9edbcddde3d70f467a1953af3e68b819af461af1bd5f8624"
+    }
+  },
+  "native": {
+    "aar_sha256": "4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50",
+    "ort_zip_sha256": "01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d",
+    "elf_machine_matches": 16,
+    "dt_needed_static_missing": 0,
+    "closure": "PASS against current allowlist and per-ABI names only; not symbol or API level resolution",
+    "ort_lib_byte_hash_matches": {
+      "arm64-v8a": true,
+      "armeabi-v7a": true,
+      "x86": true,
+      "x86_64": true
+    },
+    "ort_notice_matches": 0,
+    "execution": "NOT_RUN"
+  },
+  "model": {
+    "converted_revision": "cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4",
+    "matches": 7,
+    "methods": "6 LFS SHA256 metadata identities + 1 downloaded tts.json SHA256; compared with A1 actual package file hashes",
+    "upstream_license_revision": "3cadd1ee6394adea1bd021217a0e650ede09a323",
+    "upstream_license_sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f",
+    "upstream_license_title": "BigScience Open RAIL-M License",
+    "upstream_license_bytes": 15007,
+    "collector_contains_openrail": false,
+    "interpretation": "False literal substring due to space between Open and RAIL-M; actual downloaded text header verified locally. Not a license contradiction. User acceptance and full restrictions remain required."
+  },
+  "license": {
+    "source_objects_hash_matched": 16,
+    "actual_binary_static_transitive_notices": "HOLD",
+    "ort_notice_inventory": "0 matches within actual ZIP; do not infer absence of all obligations",
+    "redistribution": "HOLD",
+    "remaining": "Exact ORT upstream/component notices and provenance, static linked components and actual runtime classpath/NDK attribution, full license/notice closure, model acceptance."
+  },
+  "apk": {
+    "scope": "disabled scratch, deleted; no APK artifact",
+    "id": "ro.spark.memory.rc3.voicea3",
+    "versionCode": 105,
+    "bytes": 133738268,
+    "sha256": "242be77fcbe4451bf550017048b0627685211f98536fa3e4f4bd8a9c356415f8",
+    "build_seconds": 50,
+    "sign_v1": true,
+    "sign_v2": true,
+    "zipalign_16k": "PASS",
+    "bank": "PASS",
+    "no_model_files": "PASS",
+    "no_internet_or_mic": "PASS",
+    "jni_entries": 16,
+    "warning": "apksigner META-INF/com/android/build/gradle/app-metadata.properties not protected by JAR signature; v2 verified. Deprecated legacy audio focus methods and native strip warning noted; no release claim."
+  },
+  "tests": {
+    "audit_fixtures": "3/3 PASS",
+    "warm_engine": "25/25 PASS",
+    "model_store": "19/19 PASS",
+    "playback_gate": "26/26 PASS"
+  },
+  "jobs_consumed": 1,
+  "compute_usd": 0,
+  "storage_billing": "NOT_VERIFIED",
+  "no_native_execution": true,
+  "apk_distribution": "NONE",
+  "device_test": "NOT_RUN"
+}
