@@ -37,6 +37,32 @@ class NeuralEntry(private val host: Activity,
         worker?.setForeground(value)
     }
     fun ready(): Boolean = admitted && !closed && worker != null
+    fun allowed(): Boolean = admitted && !closed
+    fun restoreModel() {
+        if (closed || !foreground || !admitted || pending || worker != null) return
+        val token = AtomicBoolean(false)
+        cancellation = token
+        val generation = ++epoch
+        pending = true
+        state("Verific modelul instalat…")
+        io.execute {
+            try {
+                val verified = store.verified(ModelStore.Cancel { token.get() })
+                ui.post {
+                    if (!closed && epoch == generation && !token.get()) {
+                        pending = false
+                        val next = NeuralPlaybackWorker(host, SupertonicProbe(verified))
+                        worker = next
+                        next.setForeground(foreground)
+                        state("Model verificat. Alege explicit Supertonic 3.")
+                        onReady()
+                    }
+                }
+            } catch (_: Exception) {
+                ui.post { if (!closed && epoch == generation) { pending = false; state("Nu există un model instalat valid. Alege folderul modelului.") } }
+            }
+        }
+    }
     fun chooseModel() {
         if (closed || !foreground || !admitted || pending || worker != null) return
         AlertDialog.Builder(host)
