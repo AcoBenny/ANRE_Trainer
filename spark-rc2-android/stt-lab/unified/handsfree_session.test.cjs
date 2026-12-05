@@ -27,4 +27,12 @@ check(go({type:"confirm",epoch:s.epoch,question:s.question,kind:"answer",value:"
 go({type:"host-next",epoch:s.epoch,previousQuestion:"q2",question:"q3"});go({type:"read-done",...match()});go({type:"final",...match(),preview:{kind:"answer-preview",value:"C"}});
 const before=s.request;check(go({type:"reject",epoch:s.epoch,question:s.question,userGesture:true}).map(x=>x.kind).join(",")==="cancel-recognition,listen-once");check(s.request!==before);
 check(go({type:"stop"}).some(x=>x.kind==="cancel-recognition"));check(!s.enabled);
+go(start);go({type:"read-done",...match()});go({type:"final",...match(),preview:{kind:"answer-preview",value:"B"}});
+go({type:"voice-confirm",...match(),value:"B",explicit:true});
+check(go({type:"host-feedback-ready",epoch:s.epoch,question:s.question})[0].kind==="listen-navigation");
+const nav=match();check(go({type:"navigation-final",...nav,request:"old",command:"next"}).length===0);
+check(go({type:"navigation-final",...nav,command:"repeat"})[0].kind==="repeat-feedback");
+check(go({type:"host-feedback-ready",epoch:s.epoch,question:s.question})[0].kind==="listen-navigation");
+check(go({type:"navigation-final",...match(),command:"resume"})[0].kind==="advance-feedback");
+check(go({type:"host-next",epoch:s.epoch,previousQuestion:"q1",question:"q2"})[0].kind==="read-question");
 console.log("UNIFIED_SESSION="+n+"/"+n+" PASS");

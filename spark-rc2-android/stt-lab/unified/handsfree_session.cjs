@@ -93,9 +93,21 @@ function transition(s,e) {
       }break;
     case "host-retry":
       if(n.enabled&&n.phase==="await-host"&&e.epoch===n.epoch&&e.question===n.question){n.retries=0;listen();}break;
+    case "host-feedback-ready":
+      if(n.enabled&&n.phase==="await-host"&&!n.request&&e.epoch===n.epoch&&e.question===n.question){
+        n.seq++;n.request=`hf-${n.epoch}-${n.seq}`;effects.push({kind:"listen-navigation",question:n.question,request:n.request,epoch:n.epoch});
+      }break;
+    case "navigation-final":
+      if(n.enabled&&n.phase==="await-host"&&exact()){
+        n.request=null;
+        if(e.command==="stop")end("voice-stop");
+        else if(e.command==="next"||e.command==="resume")effects.push({kind:"advance-feedback",question:n.question,epoch:n.epoch,auto:e.command==="resume"});
+        else if(e.command==="repeat")effects.push({kind:"repeat-feedback",question:n.question,epoch:n.epoch});
+        else effects.push({kind:"status",reason:"navigation-manual"});
+      }break;
     case "host-next":
       if(n.enabled&&n.phase==="await-host"&&e.epoch===n.epoch&&e.previousQuestion===n.question&&typeof e.question==="string"&&e.question&&e.question.length<=200&&e.question!==n.question){
-        n.question=e.question;n.epoch++;n.retries=0;read();
+        if(n.request)effects.push({kind:"cancel-recognition",request:n.request});n.question=e.question;n.epoch++;n.retries=0;read();
       }break;
     default:break;
   }

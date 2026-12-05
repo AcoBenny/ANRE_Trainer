@@ -32,7 +32,8 @@ function finishFeedback(q,epoch){
   if(!state.enabled||state.epoch!==epoch||state.phase!=="await-host"||!still(q)||!current()?.submitted)return;
   feedbackReady=true;
   if(auto.checked){const next=document.getElementById("continue");if(next&&!next.disabled){next.click();onChange();return;}}
-  status.textContent="Feedback terminat · apasă Continuă sau STOP.";
+  status.textContent="Feedback terminat · spune următoarea întrebare sau apasă Continuă.";
+  dispatch({type:"host-feedback-ready",epoch,question:q});
 }
 function commitDisplayed(q,letter){
   const c=current();
@@ -50,7 +51,7 @@ function effect(f){
     case "cancel-reading":tts.cancel();break;
     case "status":
       if(!state.enabled)halt("Hands-free oprit · "+f.reason);
-      else status.textContent=f.reason==="confirm-manual"?"Confirmare vocală neclară · folosește butonul.":f.reason;
+      else status.textContent=f.reason==="confirm-manual"?"Confirmare vocală neclară · folosește butonul.":f.reason==="navigation-manual"?"Comandă neclară · apasă Continuă sau STOP.":f.reason;
       break;
     case "read-question":
       feedbackReady=false;if(!still(f.question)||current()?.submitted){halt("Întrebarea s-a schimbat.");break;}
@@ -65,6 +66,16 @@ function effect(f){
           if(ok){listenStarted=Date.now();bridge.listen(f.request);}else dispatch({type:"confirmation-failed",epoch:f.epoch,question:f.question,request:f.request});
         }
       });break;
+    case "listen-navigation":
+      if(!still(f.question)||!current()?.submitted){halt("Context schimbat.");break;}
+      status.textContent="Ascultă comanda după feedback";listenStarted=Date.now();bridge.listen(f.request);break;
+    case "advance-feedback":{
+      if(!still(f.question)||!current()?.submitted||state.epoch!==f.epoch){halt("Context schimbat.");break;}
+      if(f.auto)auto.checked=true;
+      const next=document.getElementById("continue");if(next&&!next.disabled){next.click();onChange();}else halt("Continuarea nu este disponibilă.");break;}
+    case "repeat-feedback":
+      if(!still(f.question)||!current()?.submitted){halt("Context schimbat.");break;}
+      feedbackReady=false;tts.sessionRead("feedback",ok=>{if(ok)finishFeedback(f.question,f.epoch);else if(state.enabled&&state.epoch===f.epoch){feedbackReady=true;status.textContent="Feedback vocal indisponibil. Apasă Continuă.";}});break;
     case "display-partial":status.textContent="Parțial: "+f.text;break;
     case "schedule-retry":
       status.textContent="Reascultare "+f.retry+"/2 · aceeași întrebare";
@@ -75,7 +86,7 @@ function effect(f){
     case "confirmed-preview":{
       const c=current();
       if(!c||c.key!==f.question||c.submitted){halt("Confirmare expirată.");break;}
-      if(f.preview.kind!=="answer"){dispatch({type:"host-retry",epoch:f.epoch,question:f.question});break;}
+      if(f.preview.kind!=="answer"){if(f.preview.value==="resume")auto.checked=true;dispatch({type:"host-retry",epoch:f.epoch,question:f.question});break;}
       tts.cancel();
       if(!commitDisplayed(f.question,f.preview.value)){halt("Răspunsul nu a fost confirmat de aplicație.");break;}
       feedbackTimer=setTimeout(()=>{feedbackTimer=null;if(!state.enabled||state.epoch!==f.epoch||!still(f.question))return;
@@ -120,6 +131,7 @@ window.AnreUnifiedVoice={stop:()=>halt("Hands-free oprit"),nativeEvent:(kind,id,
     log("recognition-error",value);
     if(state.phase==="confirm")dispatch({type:"confirmation-failed",...match()});
     else if(state.phase==="listening")dispatch({type:"recognition-error",...match(),recoverable:["RECOGNITION_ERROR_6","RECOGNITION_ERROR_7","RECOGNITION_ERROR_8","TIMEOUT"].includes(value)});
+    else if(state.phase==="await-host")dispatch({type:"navigation-final",...match(),command:null});
     return;
   }
   if(kind==="partial"){if(state.phase==="listening")dispatch({type:"partial",...match(),text:value});return;}
@@ -133,7 +145,7 @@ window.AnreUnifiedVoice={stop:()=>halt("Hands-free oprit"),nativeEvent:(kind,id,
   }else if(state.phase==="listening"){
     const safe=p.kind==="command-preview"&&p.value==="next"?{kind:"review"}:p;
     dispatch({type:"final",...match(),preview:safe});
-  }
+  }else if(state.phase==="await-host")dispatch({type:"navigation-final",...match(),command:p.kind==="command-preview"?p.value:null});
 }};
 new MutationObserver(onChange).observe(learn,{childList:true,subtree:true,characterData:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)halt("Sesiune oprită la ieșirea din aplicație.");});
