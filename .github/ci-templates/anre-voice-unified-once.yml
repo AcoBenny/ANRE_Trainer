@@ -1,0 +1,82 @@
+name: ANRE Voice Unified v108
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-voice-unified-once.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event.head_commit.message == 'ANRE VOICE UNIFIED authorized isolated build v108'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact activation and frozen source
+        run: |
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/anre-voice-unified-once.yml'
+          cmp .github/ci-templates/anre-voice-unified-once.yml .github/workflows/anre-voice-unified-once.yml
+          test "$(git hash-object 'spark-rc2-android/app/src/main/AndroidManifest.xml')" = '4c58b64e4371f7403a31773615c96d0088df9d3d'
+          test "$(git hash-object 'spark-rc2-android/app/src/main/assets/index.html')" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          test "$(git hash-object 'spark-rc2-android/app/src/main/assets/natural_voice.js')" = 'eb5067432040778c6c649a0a5030e98581e129d0'
+          test "$(git hash-object 'spark-rc2-android/app/src/main/java/ro/spark/memory/MainActivity.java')" = '5f1417741ac78425caa19f7c747a8281c54a35f7'
+          test "$(git hash-object 'spark-rc2-android/app/src/main/java/ro/spark/memory/NaturalVoice.java')" = 'db95e3994ef9b09f6919ae7bd702dfc97b028373'
+          test "$(git hash-object 'spark-rc2-android/build.gradle')" = 'e5ce0d95c7f5f20385cd3f1bbfe77db777662d94'
+          test "$(git hash-object 'spark-rc2-android/settings.gradle')" = '6cb555547118159ec4d267da202ecbeafd10ab94'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/AndroidSpeechProbe.java')" = '8ae1fdab906d43626fb855bafea5ea7efc7e4fa9'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/build_voice_unified.sh')" = '7c9c696bd537277cbf6113d57b31a333ba5261b9'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/handsfree_session.cjs')" = '8262afb231294fe2fe6887b87d8001eb532d3cbd'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/handsfree_session.test.cjs')" = '40f1363e1c6cba068a11738bfcb493a56dc1debe'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/stt_policy.cjs')" = '0f32118eaddf54b2193a672a2f9e67ec15faac82'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/AndroidManifest.xml')" = '1ccebbae58cd447a820135181c2aa4db4c39564e'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/MainActivity.java')" = 'f6426a350308c9028887b63ed9668ca8ed252833'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/NaturalVoice.java')" = '9ef84cf066dc84fbe58b88c3709477f34e8e9747'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/SpeechLabActivity.java')" = '6ab318d3d49ba11c1ed45bbc53dcd494fad3bd2d'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/SttMetrics.java')" = 'fafc0dfe87d063d665f3e04667420e1fd29c379d'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/SttMetricsTest.java')" = '0ac729b8dd5ff3e8ea5f7fc71a0e8bb064a78452'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/UnifiedSpeech.java')" = 'e33b928be4459a2009ab5de2e71c0fdd42969097'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/build.gradle')" = '49b02b8a2a3fb0c160936dd9c35b61845f222462'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/bundle.py')" = '7f31215a1175702ed2a0d683f62fc45d7446522d'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/handsfree_session.cjs')" = '6ab133a481e0b120ac91fd0caef35b223e0e9376'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/handsfree_session.test.cjs')" = '7181cd52a1e7e5d9d0e2f50b99dd747cd45ab4ea'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/natural_voice.js')" = '82d70d8a4e920d9d5e78276c92c394f146db28f9'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/res/drawable/voice_icon.xml')" = 'dc2e91ceffe181af23f8f2bffc56618f7c88c2db'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/res/values/strings.xml')" = '8370b5ef9e6c09b2b5c0d40c543696460adb4786'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/unified_helpers.cjs')" = '8205bc3c0eedd287decb2ae1607c18e41a31e3cb'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/unified_helpers.test.cjs')" = 'd97c068e1bdeb042b1eb5f16e1f265318bd9d8c5'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/voice_host.js')" = '7f1613ae7219721548c730183119a34a7c0d6da9'
+          test "$(git hash-object 'spark-rc2-android/stt-lab/unified/voice_host.test.cjs')" = '9400fa5b6dc353b3a5a28c5c425802f2d45692be'
+          test "$(git hash-object 'spark-rc2-android/tests/natural_voice.test.cjs')" = 'a73a050f2ef2e0cb59d271429182da6c73a43932'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure SDK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/zipalign" ]; then
+            sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+      - name: Compile isolated APK and verify
+        run: |
+          set -euo pipefail
+          bash -n spark-rc2-android/stt-lab/build_voice_unified.sh
+          bash spark-rc2-android/stt-lab/build_voice_unified.sh "$RUNNER_TEMP/voice-unified-output"
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          cat "$RUNNER_TEMP/voice-unified-output/SHA256SUMS.txt"
+          test "$(find "$RUNNER_TEMP/voice-unified-output" -type f | wc -l)" -eq 4
+          test "$(du -sb "$RUNNER_TEMP/voice-unified-output" | cut -f1)" -le 9437184
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-Voice-Unified-v108-debug
+          path: ${{ runner.temp }}/voice-unified-output/
+          if-no-files-found: error
+          retention-days: 1

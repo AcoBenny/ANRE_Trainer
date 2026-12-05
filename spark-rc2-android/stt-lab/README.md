@@ -37,3 +37,6 @@ Exact readback JS host exercised against synthetic DOM, original displayed-order
 
 ## Voice navigation delta
 When automatic advance is off, a submitted question's feedback finishes before the next bounded listening session. Explicit `următoarea întrebare` advances only via the existing enabled Continue control; `continuă automat` enables auto-advance, `repetă` repeats feedback and STOP cancels; ambiguous results leave manual control. No pre-answer skipping. Matching epoch/request required. Original 19 host mock assertions re-executed against changed source, extended session suite UNIFIED_SESSION=25/25 PASS. Native and device behavior not measured.
+
+## Single final-test candidate freeze
+Inactive template .github/ci-templates/anre-voice-unified-once.yml, 31 exact source blob checks. Activation only with explicit owner authorization of one standard Linux job <=12 min / <=USD0.10; no automatic workflow or rerun. Payload <=9MiB with ZIP overhead, retention 1 day, only APK and verification files. A0 and bank source exact, independent v108 application ID. Android SDK and Gradle unavailable locally; APK compilation NOT_RUN. Next step one consolidated build, then one physical test campaign; do not generate or distribute any unadmitted neural runtime/model. Full simultaneous duplex and actual STT engine quality remain open.
