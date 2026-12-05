@@ -1,0 +1,61 @@
+name: ANRE A4 neural compile only
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-neural-a4-once.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: github.event.head_commit.message == 'ANRE NEURAL A4 authorized compile-only 20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact activation and frozen source
+        run: |
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/anre-neural-a4-once.yml'
+          cmp .github/ci-templates/anre-neural-a4-once.yml .github/workflows/anre-neural-a4-once.yml
+          test "$(git hash-object spark-rc2-android/neural-lab/compile_variant.sh)" = '821cd4b4127a9bd00475f5b7ba776a8ff1d2d73e'
+          test "$(git hash-object spark-rc2-android/neural-lab/WarmEngine.java)" = 'cf3bd3e5c7b488900c82d4c25006bca00b16f983'
+          test "$(git hash-object spark-rc2-android/neural-lab/WarmEngineTest.java)" = '10e3855b6a2b6d5d8c78c6154d85a0898cc33ac9'
+          test "$(git hash-object spark-rc2-android/neural-lab/SupertonicProbe.kt)" = '1a1ae7af2128f65f104cb8261ec0725d66d36348'
+          test "$(git hash-object spark-rc2-android/neural-lab/NeuralPlaybackWorker.kt)" = '598ae34f48c1385b22e3d2d4bf181975be597cc9'
+          test "$(git hash-object spark-rc2-android/neural-lab/NeuralEntry.kt)" = '297c6bee960d4317bf83e8131c7004cc2e702f99'
+          test "$(git hash-object spark-rc2-android/neural-lab/ModelStore.java)" = '3387b7dcb7115008ea20bdb68ef1af9b8034340e'
+          test "$(git hash-object spark-rc2-android/neural-lab/ModelStoreTest.java)" = 'a840e57f6c884b239bf3843d45dfedbf3017c997'
+          test "$(git hash-object spark-rc2-android/neural-lab/PlaybackGate.java)" = '228f9e24e1c48a16930b8a493b0230471c8a402f'
+          test "$(git hash-object spark-rc2-android/neural-lab/PlaybackGateTest.java)" = '0992e9f9070f13ac632d20caa93c81eb5d723639'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/NaturalVoice.java)" = '78ef381dab65f24571216f62cb55b11dec1b1d7c'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/MainActivity.java)" = '9b29cef2a782e1632a3695daead8bb0581fb950e'
+          test "$(git hash-object spark-rc2-android/neural-lab/variant/natural_voice.js)" = 'e2357a3e8b38eb69724f41397cc515c49d915132'
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = '0a1c44bee45260b385e0a0f3825dd7492f3d982c'
+          grep -Fq 'NEURAL_ADMITTED = false' spark-rc2-android/neural-lab/variant/NaturalVoice.java
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Ensure SDK
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ]; then
+            sdkmanager --install 'platforms;android-35'
+          fi
+      - name: Compile Kotlin and Java only
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-time 150 --connect-timeout 20 --max-filesize 52411426 -o "$tmp/sherpa-onnx-2.0.3.aar" 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar'
+          bash -n spark-rc2-android/neural-lab/compile_variant.sh
+          bash spark-rc2-android/neural-lab/compile_variant.sh "$tmp/sherpa-onnx-2.0.3.aar"
+          echo 'NO_NATIVE_EXECUTION_OR_APK_DISTRIBUTION'
