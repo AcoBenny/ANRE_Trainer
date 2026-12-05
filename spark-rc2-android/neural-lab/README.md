@@ -51,3 +51,6 @@ Base d7f47fa4a1f3ce16a0ea78b969e78a6a5192c607. Reused actual local A5 report ZIP
 
 ## A6 owner-approved STT route — parallel independent source slice
 See [A6 Adaptive STT](../stt-lab/README.md). Android on-device recognizer first, consented system service comparator, manual keyboard/Gboard fallback, local model alternative. Native probe and pure policy source staged outside active app; 28/28 synthetic policy assertions PASS in JS isolate. A5B remains HOLD; no native TTS changes, app permission changes, Actions, APK or distribution. Next isolated STT probe host/build, then physical RO benchmark and hands-free qualification.
+
+## A6B STT lab host
+Independent source-only probe host and Gboard text fallback prepared; see ../stt-lab/README.md. No A5B changes or new CI. Build and device proof remain NOT_RUN.
