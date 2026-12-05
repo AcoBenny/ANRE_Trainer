@@ -20,3 +20,6 @@ artifact or model distributed. Need Android compile, physical lifecycle/STOP,
 actual offline audio and A0 regression tests. The 1000-character neural bound
 may reject a long segment; no automatic split or replay yet. Model initialization
 is cold per segment; warm lifetime/thermal measurement is a later required gate.
+
+## A4 delta
+WarmEngine.java is also required in scratch source set. Retain one native engine while foreground and up to 30 seconds idle; unload on background/close, memory headroom check, quarantine linkage failure. Compile-only recipe ../compile_variant.sh stages a separate scratch build and checks pinned AAR, original bank and disabled admission. No APK produced; Kotlin/Android compile remains NOT_RUN.

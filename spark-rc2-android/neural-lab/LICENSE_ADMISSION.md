@@ -25,3 +25,6 @@ sources and exact binary linkage/contents (AAR had no matching notice files).
 Review full license and attribution chain, including voice style assets;
 obtain independent review if required. Do not distribute neural APK until
 license/runtime admission is documented. Data evidence from A1 remains valid.
+
+## A4 provenance delta
+Version-pinned Sherpa source at 38016c6e0622e90bf417c35e8b47e0eb805af417 explicitly pins ONNX Runtime Android 1.28.2 (ZIP SHA256 01518867f78241138b6aa25925802e843a4fa9085af8d303d49e35bbb52aff4d) in cmake/onnxruntime-android-aarch64.cmake and cmake/onnxruntime-android-arm.cmake. This is build-source evidence, not proof of actual AAR binary dependency closure. Remaining notices and actual DT_NEEDED closure require review; no redistribution admission. Compile-only use of exact AAR in ephemeral scratch environment may be evaluated separately, with admission false and no executable artifact delivered.

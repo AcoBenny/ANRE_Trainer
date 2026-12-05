@@ -1,6 +1,7 @@
 package ro.spark.memory.neural.lab
 
 import android.content.Context
+import android.app.ActivityManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -9,6 +10,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
 
@@ -20,15 +23,33 @@ import kotlin.math.min
  */
 class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe) {
     private val gate = PlaybackGate()
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor = Executors.newSingleThreadScheduledExecutor()
+    private val memory = context.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    private var idle: ScheduledFuture<*>? = null
+    private var linkageFailed = false
     private val main = Handler(Looper.getMainLooper())
     private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var closed = false
     private var foreground = false
 
+    @Synchronized private fun cancelIdle() { idle?.cancel(false); idle = null }
+    @Synchronized private fun scheduleIdle() {
+        cancelIdle()
+        if (!closed && foreground) idle = executor.schedule({ runCatching { probe.evict() }; Unit }, 30, TimeUnit.SECONDS)
+    }
+    private fun hasHeadroom(): Boolean {
+        val info = ActivityManager.MemoryInfo()
+        memory.getMemoryInfo(info)
+        return !info.lowMemory && info.availMem - info.threshold >= 512L * 1024L * 1024L
+    }
+
     @Synchronized fun setForeground(value: Boolean) {
         foreground = value
-        if (!value) gate.stop()
+        if (!value && !closed) {
+            gate.stop()
+            cancelIdle()
+            executor.execute { runCatching { probe.evict() } }
+        }
     }
 
     @Synchronized fun submit(id: String, text: String, speaker: Int, speed: Float,
@@ -37,6 +58,7 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
             text.isBlank() || text.length > 1000 || speaker < 0 ||
             !speed.isFinite() || speed !in 0.7f..1.3f) return false
         val ticket = gate.begin() ?: return false
+        cancelIdle()
         executor.execute {
             var sink: PcmSink? = null
             var hasFocus = false
@@ -45,7 +67,10 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
                 if (change < 0) gate.stop(ticket)
             }
             try {
-                val result = probe.synthesize(text, speaker, speed, ticket.token())
+                val result = if (linkageFailed || !hasHeadroom()) {
+                    runCatching { probe.evict() }
+                    null
+                } else probe.synthesize(text, speaker, speed, ticket.token())
                 if (result != null && !ticket.token().get()) {
                     val current = PcmSink(result.sampleRate)
                     sink = current
@@ -60,10 +85,13 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
             } catch (_: RuntimeException) {
                 // A failed segment is not a successful read.
             } catch (_: LinkageError) {
-                // Native ABI/load failure; never retry the library automatically.
+                // Quarantine this worker after native linkage/load failure.
+                linkageFailed = true
+                runCatching { probe.evict() }
             } finally {
                 try { sink?.dispose() } finally {
                     if (hasFocus) runCatching { audio.abandonAudioFocus(focusListener) }
+                    scheduleIdle()
                     val result = gate.finish(ticket, drained)
                     main.post { onResult(id, result) }
                 }
@@ -79,6 +107,8 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
         closed = true
         foreground = false
         gate.close()
+        cancelIdle()
+        executor.execute { runCatching { probe.close() } }
         executor.shutdown()
     }
 }

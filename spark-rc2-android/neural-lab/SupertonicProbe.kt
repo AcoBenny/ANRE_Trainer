@@ -11,11 +11,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class SupertonicProbe(private val modelDirectory: File) {
     data class Result(val samples: FloatArray, val sampleRate: Int,
-                      val synthesisMs: Long, val firstCallbackMs: Long?) {
+                      val synthesisMs: Long, val firstCallbackMs: Long?,
+                      val cold: Boolean, val loadMs: Long) {
         val realTimeFactor: Double
             get() = synthesisMs / 1000.0 / (samples.size.toDouble() / sampleRate)
     }
     private val busy = AtomicBoolean(false)
+    private val warm = WarmEngine<OfflineTts>({ createEngine() }, { it.release() })
+    // All cache access belongs to the single serial playback worker.
+    fun evict() = warm.evict()
+    fun close() = warm.close()
     private fun path(name: String): String {
         val root = modelDirectory.canonicalFile
         val file = File(root, name).canonicalFile
@@ -23,6 +28,20 @@ class SupertonicProbe(private val modelDirectory: File) {
             "Required local model file absent"
         }
         return file.path
+    }
+    private fun createEngine(): OfflineTts {
+    val supertonic = OfflineTtsSupertonicModelConfig(
+        durationPredictor = path("duration_predictor.int8.onnx"),
+        textEncoder = path("text_encoder.int8.onnx"),
+        vectorEstimator = path("vector_estimator.int8.onnx"),
+        vocoder = path("vocoder.int8.onnx"),
+        ttsJson = path("tts.json"),
+        unicodeIndexer = path("unicode_indexer.bin"),
+        voiceStyle = path("voice.bin"))
+    return OfflineTts(config = OfflineTtsConfig(
+        model = OfflineTtsModelConfig(supertonic = supertonic,
+            numThreads = 2, provider = "cpu", debug = false),
+        maxNumSentences = 1))
     }
     // A caller-owned cancellation token can be set before or during this call.
     // The native callback may not arrive until a segment finishes. Do not equate
@@ -33,22 +52,10 @@ class SupertonicProbe(private val modelDirectory: File) {
         require(speed.isFinite() && speed in 0.7f..1.3f)
         require(speaker >= 0)
         check(busy.compareAndSet(false, true)) { "Probe already running" }
-        var engine: OfflineTts? = null
         try {
             if (cancel.get()) return null
-            val supertonic = OfflineTtsSupertonicModelConfig(
-                durationPredictor = path("duration_predictor.int8.onnx"),
-                textEncoder = path("text_encoder.int8.onnx"),
-                vectorEstimator = path("vector_estimator.int8.onnx"),
-                vocoder = path("vocoder.int8.onnx"),
-                ttsJson = path("tts.json"),
-                unicodeIndexer = path("unicode_indexer.bin"),
-                voiceStyle = path("voice.bin"))
-            val active = OfflineTts(config = OfflineTtsConfig(
-                model = OfflineTtsModelConfig(supertonic = supertonic,
-                    numThreads = 2, provider = "cpu", debug = false),
-                maxNumSentences = 1))
-            engine = active
+            val lease = warm.acquire()
+            val active = lease.value
             if (cancel.get()) return null
             require(speaker < active.numSpeakers())
             val cfg = GenerationConfig(sid = speaker, speed = speed,
@@ -67,9 +74,15 @@ class SupertonicProbe(private val modelDirectory: File) {
             require(result.samples.size.toLong() <= result.sampleRate.toLong() * 180L)
             require(result.samples.all { it.isFinite() })
             return Result(result.samples, result.sampleRate,
-                (System.nanoTime() - start) / 1_000_000L, first)
+                (System.nanoTime() - start) / 1_000_000L, first, lease.cold, lease.loadNanos / 1_000_000L)
+        } catch (e: RuntimeException) {
+            runCatching { warm.evict() }
+            throw e
+        } catch (e: LinkageError) {
+            runCatching { warm.evict() }
+            throw e
         } finally {
-            try { engine?.release() } finally { busy.set(false) }
+            busy.set(false)
         }
     }
 }
