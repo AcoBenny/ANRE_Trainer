@@ -94,6 +94,7 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
     private final class Bridge {
         @JavascriptInterface public void arm(String mode){host.runOnUiThread(()->UnifiedSpeech.this.arm(mode));}
         @JavascriptInterface public void listen(String id){host.runOnUiThread(()->UnifiedSpeech.this.listen(id));}
+        @JavascriptInterface public void cancelAttempt(){host.runOnUiThread(()->{active=null;probe.cancel();tts.inputActive(false);});}
         @JavascriptInterface public void stop(){host.runOnUiThread(UnifiedSpeech.this::disarm);}
     }
 }

@@ -1,0 +1,26 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {confirmationValue,consensus,displayedAnswer}=require("./unified_helpers.cjs");
+const {interpretFinal}=require("../stt_policy.cjs");
+let n=0;function eq(a,b){assert.deepEqual(a,b);n++;}
+eq(confirmationValue(["Confirm varianta B.","confirm B"],"B"),"B");
+eq(confirmationValue(["confirm B","confirm C"],"B"),null);
+eq(confirmationValue(["nu confirm B"],"B"),null);
+eq(confirmationValue(["confirm"],"B"),null);
+eq(confirmationValue(["confirm A"],"B"),null);
+eq(confirmationValue(["confirm б"],"B"),null);
+eq(confirmationValue([],"B"),null);
+const items=[{label:"A",answer:"C",disabled:false},{label:"B",answer:"A",disabled:false},{label:"C",answer:"B",disabled:false}];
+eq(displayedAnswer(items,"B",["C","A","B"]),1);
+eq(displayedAnswer(items,"A",["C","A","B"]),0);
+eq(displayedAnswer(items,"C",["C","A","B"]),2);
+eq(displayedAnswer(items,"B",["A","B","C"]),-1);
+eq(displayedAnswer(items.map((x,i)=>({...x,disabled:i===1})),"B",["C","A","B"]),-1);
+eq(displayedAnswer(items,"D",["C","A","B"]),-1);
+eq(displayedAnswer(items.slice(0,2),"B",["C","A","B"]),-1);
+const m={requestId:"s",currentRequestId:"s",questionId:"q",currentQuestionId:"q"};
+eq(consensus(["B","Varianta B"],interpretFinal,m),{kind:"answer-preview",value:"B"});
+eq(consensus(["B","C"],interpretFinal,m),{kind:"review"});
+eq(consensus(["B","nu B"],interpretFinal,m),{kind:"review"});
+eq(consensus(["B"],interpretFinal,{...m,currentQuestionId:"other"}),{kind:"review"});
+console.log("UNIFIED_HELPERS="+n+"/"+n+" PASS");
