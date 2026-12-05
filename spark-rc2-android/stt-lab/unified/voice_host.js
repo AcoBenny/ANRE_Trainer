@@ -12,7 +12,8 @@ const local=node("button","Hands-free local"),service=node("button","Hands-free 
 typed.type="text";typed.maxLength=500;typed.placeholder="Scrie / dictează cu tastatura";typed.autocomplete="off";typed.setAttribute("aria-label","Text manual sau dictare tastatură");typed.style.flexBasis="100%";
 const ime=node("small","Tastatura poate procesa dictarea online; folosește microfonul ei doar dacă accepți.");
 ime.style.flexBasis="100%";
-auto.type="checkbox";auto.checked=true;label.prepend(auto);status.style.flexBasis=preview.style.flexBasis="100%";status.setAttribute("role","status");preview.setAttribute("aria-live","polite");[local,service,stop,retry,yes,no,label,diag,status,preview,typed,review,ime].forEach(x=>panel.appendChild(x));tools.appendChild(panel);
+const limits=node("small","Motoare în acest candidat: TTS Android + STT Android. Supertonic / Parakeet și full-duplex simultan: indisponibile până la calificare.");limits.style.flexBasis="100%";
+auto.type="checkbox";auto.checked=true;label.prepend(auto);status.style.flexBasis=preview.style.flexBasis="100%";status.setAttribute("role","status");preview.setAttribute("aria-live","polite");[local,service,stop,retry,yes,no,label,diag,status,preview,typed,review,ime,limits].forEach(x=>panel.appendChild(x));tools.appendChild(panel);
 function current(){
   try{if(!s.current||!s.mission||!Array.isArray(s.current.order))return null;
     const c=s.current,order=c.order.slice(),key=[s.session,c.id,s.feedback?s.seq-1:s.seq,order.join("")].join(":");
