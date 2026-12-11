@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "scope": "Experimental owner-test delivery; no stable release or independent security/physical certification",
+  "run_id": 48832757837,
+  "job_id": 150151284133,
+  "build_commit": "3e7e36ecf083a63591cac3dcb18851aec634d332",
+  "outcome": "success",
+  "artifact": {
+    "id": 16549595602,
+    "name": "SPARK-Neural-v113-smart-setup",
+    "url": "https://github.com/AcoBenny/ANRE_Trainer/actions/runs/48832757837/artifacts/16549595602",
+    "bytes": 38637356,
+    "sha256": "ba13255b903ae18759773e24dd492066689f315751f6b687efc981efc6a1e3bc",
+    "expires_at": "2026-12-12T17:09:17Z"
+  },
+  "apk": {
+    "name": "SPARK-Neural-v113-smart-setup.apk",
+    "bytes": 38636956,
+    "sha256": "8e9c85178bcd3c055b00049269219dd2239d71773eb9e591bc0aa35e86c0f7aa",
+    "version_code": 113,
+    "application_id": "ro.spark.memory.rc3.voiceneural.setup",
+    "abi": "arm64-v8a",
+    "min_sdk": 28,
+    "target_sdk": 35,
+    "signature_v2": "PASS runner",
+    "zip_16k": "PASS runner",
+    "permissions": [
+      "android.permission.RECORD_AUDIO",
+      "android.permission.INTERNET",
+      "android.permission.ACCESS_NETWORK_STATE"
+    ]
+  },
+  "runner_observations": {
+    "native_rebuild": false,
+    "reuse_v112_native": "4/4 PASS",
+    "reuse_v112_notices": "42/42 PASS",
+    "warm_engine": "25/25 PASS",
+    "model_store": "19/19 PASS",
+    "playback_gate": "26/26 PASS",
+    "smart_model_download": "30/30 PASS",
+    "live_https": [
+      {
+        "file": "tts.json",
+        "bytes": 8253,
+        "sha256": "PASS",
+        "cache_reopen_no_request": true
+      },
+      {
+        "file": "tokenizer.json",
+        "bytes": 1159960,
+        "sha256": "PASS",
+        "cache_reopen_no_request": true
+      }
+    ],
+    "runtime_classpath": "R4 exact PASS",
+    "assemble": "PASS",
+    "upload": "PASS"
+  },
+  "container_verification": {
+    "zip_sha256": "PASS",
+    "apk_sha256": "PASS",
+    "crc_and_duplicate_entry_checks": "PASS",
+    "native_hashes": "4/4 PASS",
+    "notice_manifest": "42/42 PASS",
+    "bank_git_blob": "PASS",
+    "source_commit_asset": "PASS",
+    "supertonic_license_hash": "PASS",
+    "model_weights": "NOT_BUNDLED"
+  },
+  "limits": {
+    "physical_android_setup": "NOT_RUN",
+    "full_model_download": "NOT_RUN",
+    "android_wifi_binding_and_handover": "NOT_RUN",
+    "automatic_restore_on_device": "NOT_RUN",
+    "native_inference": "NOT_RUN",
+    "independent_security_legal_certification": "NOT_RUN",
+    "billing": "No paid operation requested; actual billing not independently verified"
+  },
+  "next": "Install APK; tap Configurează vocea, accept license and download on unmetered Wi-Fi; after setup test local narration, Parakeet, offline restart, STOP and learning flow. No additional CI unless materially needed and authorized."
+}
