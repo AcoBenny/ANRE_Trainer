@@ -1,0 +1,35 @@
+{
+  "run": 48791135869,
+  "job": 150004194332,
+  "head": "f73e58378cdb6d2d80fe738fd4de12257c3378c0",
+  "runner": "ubuntu-24.04",
+  "outcome": "failure",
+  "observed": {
+    "checkout": "PASS",
+    "bank": "PASS",
+    "script_identity": "PASS",
+    "bash_syntax": "PASS",
+    "java": "17.0.21+2 PASS",
+    "gradle": "8.9 PASS",
+    "setup": "FAIL",
+    "error": "sdkmanager: command not found",
+    "exit_code": 127,
+    "native": "NOT_RUN",
+    "apk": "NOT_RUN"
+  },
+  "runner_documentation": "https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md",
+  "installer_source": "https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/scripts/build/install-android-sdk.sh",
+  "documented_sdk_root": "/usr/local/lib/android/sdk",
+  "fallback_source": "https://developer.android.com/studio",
+  "fix": {
+    "blob": "07378977198088ccb89125bd753ddf39f4c46097",
+    "sha256": "15b0801b511d29c4b79d5cc69850bb6d3ee392971def55e9182c747a9aea23bc",
+    "local_bash_syntax": "PASS",
+    "fixtures": [
+      "preinstalled SDK and NDK without sdkmanager: PASS",
+      "mock missing NDK installed via absolute sdkmanager and only exact missing package: PASS"
+    ],
+    "real_install": "NOT_RUN"
+  },
+  "authorization": "standard public Ubuntu job, max 120min, no paid resources, no merge/release; continuation requested; no unadmitted APK upload"
+}

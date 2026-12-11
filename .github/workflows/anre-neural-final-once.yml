@@ -1,4 +1,4 @@
-name: ANRE SPARK v111-R1 native qualification
+name: ANRE SPARK v111-R2 native qualification
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'ANRE SPARK v111-R1 authorized free native qualification'
+    if: github.event.head_commit.message == 'ANRE SPARK v111-R2 authorized free native qualification'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -22,11 +22,12 @@ jobs:
       - name: Confirm exact parent and allowed changes
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = acebf37655374b1f2072d46c38ee87f9a9837742
+          test "$(git rev-parse HEAD^)" = f73e58378cdb6d2d80fe738fd4de12257c3378c0
           test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
           git diff --name-only HEAD^ HEAD
           git diff --quiet HEAD^ HEAD -- spark-rc2-android/app
           test "$(git hash-object "$LAB/build_litert_native.sh")" = bc2dd35c7242daab42c38a5d06a24cbd6efe439b
+          test "$(git hash-object "$LAB/provision_android.sh")" = 07378977198088ccb89125bd753ddf39f4c46097
           for script in "$LAB/"*.sh; do echo "Checking $script"; bash -n "$script"; done
       - uses: actions/setup-java@v4
         with:
@@ -40,8 +41,7 @@ jobs:
         id: setup
         run: |
           set -euo pipefail
-          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;29.0.14206865'
-          echo "ANDROID_NDK=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          bash "$LAB/provision_android.sh"
           echo "QROOT=$RUNNER_TEMP/spark-v111" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/spark-v111"
           cmake --version; ninja --version; java -version; gradle --version; df -h .
