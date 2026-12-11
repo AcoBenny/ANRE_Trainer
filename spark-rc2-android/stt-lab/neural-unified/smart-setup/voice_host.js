@@ -12,7 +12,7 @@ const importParakeet=node("button","Importă model STT"),restoreParakeet=node("b
 typed.type="text";typed.maxLength=500;typed.placeholder="Scrie / dictează cu tastatura";typed.autocomplete="off";typed.setAttribute("aria-label","Text manual sau dictare tastatură");typed.style.flexBasis="100%";
 const ime=node("small","Tastatura poate procesa dictarea online; folosește microfonul ei doar dacă accepți.");
 ime.style.flexBasis="100%";
-const limits=node("small","Android Voice disponibil pentru test; Supertonic / Parakeet blocate până la admiterea runtime. Full-duplex indisponibil.");limits.style.flexBasis="100%";
+const limits=node("small","Configurare neuronală din butonul «Configurează vocea». Motoare experimentale; microfonul pornește numai la cerere. Full-duplex indisponibil.");limits.style.flexBasis="100%";
 auto.type="checkbox";auto.checked=true;label.prepend(auto);status.style.flexBasis=preview.style.flexBasis="100%";status.setAttribute("role","status");preview.setAttribute("aria-live","polite");const advanced=node("details"),advancedTitle=node("summary","Import manual STT");advanced.appendChild(advancedTitle);advanced.appendChild(importParakeet);advanced.appendChild(restoreParakeet);[parakeet,local,service,stop,retry,yes,no,label,diag,advanced,status,preview,typed,review,ime,limits].forEach(x=>panel.appendChild(x));tools.appendChild(panel);
 function current(){
   try{if(!s.current||!s.mission||!Array.isArray(s.current.order))return null;

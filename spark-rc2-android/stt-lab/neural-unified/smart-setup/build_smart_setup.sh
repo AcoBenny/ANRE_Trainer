@@ -89,6 +89,7 @@ javac --release 8 -d "$tmp/fixtures" "$SMART/"{ModelStore,SmartModelDownload,Sma
 for t in WarmEngineTest ModelStoreTest PlaybackGateTest SmartModelDownloadTest; do
     java -cp "$tmp/fixtures" "ro.spark.memory.neural.lab.$t"
 done
+java -cp "$tmp/fixtures" ro.spark.memory.neural.lab.SmartModelDownloadTest --live
 cat > "$tmp/build.gradle" <<'GRADLE'
 plugins {
     id 'com.android.application' version '8.7.3' apply false

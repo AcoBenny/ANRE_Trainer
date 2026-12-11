@@ -8,8 +8,34 @@ public final class SmartModelDownloadTest {
  static int count=0;
  static void ok(boolean b){if(!b)throw new AssertionError("fixture "+(count+1));count++;}
  static String sha(byte[] b)throws Exception{StringBuilder s=new StringBuilder();for(byte x:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format("%02x",x&255));return s.toString();}
+ static void live()throws Exception{
+  // Exercise the same pinned HTTPS client, redirect checks, size/hash and cache paths
+  // with only the two smallest model metadata/tokenizer files, not 512 MB of weights.
+  File root=Files.createTempDirectory("spark-live-probe").toFile();
+  String[] wanted={"tts.json","tokenizer.json"};
+  int passed=0;
+  for(SmartModelDownload.Pack full:SmartModelDownload.packs()){
+   for(SmartModelDownload.Item item:full.items){
+    if(!java.util.Arrays.asList(wanted).contains(item.name))continue;
+    SmartModelDownload.Pack small=new SmartModelDownload.Pack(full.id,full.repo,full.rev,full.dir,new SmartModelDownload.Item[]{item});
+    AtomicInteger connections=new AtomicInteger();
+    SmartModelDownload dl=new SmartModelDownload(root,small,()->{},(n,b,t)->{},(url,size)->SmartModelDownload.https(url,size,()->{},u->{connections.incrementAndGet();return u.openConnection();}));
+    try(InputStream in=dl.open(item.name)){ok(in.read()!=-1);}
+    ok(connections.get()>0);
+    int prior=connections.get();
+    // Open again from verified cache without network.
+    try(InputStream in=dl.open(item.name)){ok(in.read()!=-1);}
+    ok(connections.get()==prior);
+    dl.cleanup();passed++;
+    System.out.println("LIVE_PINNED_FILE="+item.name+" "+item.bytes+" bytes SHA256 PASS; cached reopen no request");
+   }
+  }
+  ok(passed==2);
+  System.out.println("SMART_LIVE_DOWNLOAD="+passed+"/2 PASS; JVM HTTPS, Android Network binding NOT_RUN");
+ }
  static void reject(Runnable r){try{r.run();throw new AssertionError("expected rejection");}catch(IllegalArgumentException e){count++;}}
  public static void main(String[] args)throws Exception{
+  if(args.length==1&&args[0].equals("--live")){live();return;}
   ok(SmartModelDownload.totalBytes()==511826148L);
   ok(SmartModelDownload.packs().size()==2);
   ok(SmartModelDownload.allowed(new URL("https://huggingface.co/file")));
