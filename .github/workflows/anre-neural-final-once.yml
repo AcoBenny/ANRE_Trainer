@@ -1,0 +1,102 @@
+name: ANRE SPARK v111 native qualification
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-neural-final-once.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'ANRE SPARK v111 authorized free native qualification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm exact parent and allowed changes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 085a4c941af20ec811682e95e6f76faeeeb66a4e
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
+          git diff --name-only HEAD^ HEAD
+          git diff --quiet HEAD^ HEAD -- spark-rc2-android/app
+          for script in "$LAB/"*.sh; do bash -n "$script"; done
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision standard Android toolchain
+        id: setup
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0' 'ndk;29.0.14206865'
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "QROOT=$RUNNER_TEMP/spark-v111" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/spark-v111"
+          cmake --version; ninja --version; java -version; gradle --version; df -h .
+      - name: Qualify exact LiteRT CPU JNI compile
+        id: litert
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 -o "$QROOT/litert-sdk.zip" https://github.com/google-ai-edge/LiteRT/releases/download/v2.3.0/litert_cc_sdk.zip
+          curl -fL --retry 2 -o "$QROOT/litert.aar" https://dl.google.com/android/maven2/com/google/ai/edge/litert/litert/2.3.0/litert-2.3.0.aar
+          bash "$LAB/build_litert_native.sh" "$QROOT/litert-sdk.zip" "$QROOT/litert.aar" "$QROOT/lite"
+          cat "$QROOT/lite/SHA256SUMS.txt"
+          "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h -d -lW "$QROOT/lite/"*.so
+      - name: Qualify Java Kotlin source and JVM fixtures
+        id: compile
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 -o "$QROOT/sherpa-old.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar
+          bash "$LAB/compile_neural_unified.sh" "$QROOT/sherpa-old.aar"
+          rm "$QROOT/sherpa-old.aar"
+      - name: Rebuild corrected ONNX Runtime and Sherpa
+        id: patched
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          for entry in "microsoft/onnxruntime 0d68ff6b3b72b04aac578decd6c4c45d322bb962 ort" "k2-fsa/sherpa-onnx 4d40f91e0ddedf4bc7937aee5a2ca5862785a745 sherpa"; do
+            read -r remote sha name <<< "$entry"
+            git init -q "$QROOT/$name"
+            git -C "$QROOT/$name" remote add origin "https://github.com/$remote.git"
+            git -C "$QROOT/$name" fetch --depth 1 origin "$sha"
+            git -C "$QROOT/$name" checkout --detach FETCH_HEAD
+            test "$(git -C "$QROOT/$name" rev-parse HEAD)" = "$sha"
+          done
+          bash "$LAB/build_patched_sherpa.sh" "$QROOT/ort" "$QROOT/sherpa" "$QROOT/patched"
+          cat "$QROOT/patched/SHA256SUMS.txt" "$QROOT/patched/ELF.txt" "$QROOT/patched/STATUS.txt"
+          git -C "$QROOT/ort" submodule status --recursive
+          git -C "$QROOT/sherpa" submodule status --recursive
+          df -h .
+      - name: Assemble and verify single scratch APK (not for distribution)
+        id: package
+        if: steps.litert.outcome == 'success' && steps.patched.outcome == 'success' && steps.compile.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          bash "$LAB/build_neural_scratch.sh" "$QROOT/sherpa-classes.aar" "$QROOT/lite" "$QROOT/patched" "$QROOT/package-receipt"
+      - name: Final evidence and non-distribution gate
+        if: always()
+        env:
+          SETUP: ${{ steps.setup.outcome }}
+          LITERT: ${{ steps.litert.outcome }}
+          COMPILE: ${{ steps.compile.outcome }}
+          PATCHED: ${{ steps.patched.outcome }}
+          PACKAGE: ${{ steps.package.outcome }}
+        run: |
+          printf 'setup=%s\nlitert=%s\njava_kotlin=%s\npatched=%s\npackage=%s\n' "$SETUP" "$LITERT" "$COMPILE" "$PATCHED" "$PACKAGE"
+          printf '%s\n' 'LICENSE_ADMISSION=HOLD' 'PHYSICAL_DEVICE=NOT_RUN' 'DELIVERY=HOLD; no APK, models or native binaries uploaded'
+          test "$SETUP/$LITERT/$COMPILE/$PATCHED/$PACKAGE" = success/success/success/success/success
