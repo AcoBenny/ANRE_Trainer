@@ -65,3 +65,6 @@ Recovered exact v108 freeze 243c8af872bd01c91867bcd09c59543307940d2e. Existing 2
 
 ### Current receipt and next action
 Research and integration plan only; no native adapter implementation, no new APK, no new model bytes or dependencies, no new Actions. Current session has javac and Node but no ANDROID_HOME/Gradle or observed SDK installation. All seven existing active workflow trigger headers reviewed: README-only update on this branch does not match their branch/path filters. No active v108 workflow. No paid operation requested. Next: exact Parakeet source/file manifest and JNI integration plus A5B patched runtime/notice closure in the same source batch; then freeze one complete neural candidate and seek the bounded build approval. Existing v108 may be compiled separately only if owner changes the single-final-test preference or explicitly chooses the baseline instead. AEGIS GUIDED; native runtime, physical QA and independent qualification HOLD.
+
+## Neural unified v109 source batch
+See [neural-unified/README.md](neural-unified/README.md). Integrated source overlay and PCM capture contract only; native inference and A5B admission remain HOLD; no APK/CI. Base v108 frozen.
