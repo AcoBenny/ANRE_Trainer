@@ -71,8 +71,34 @@ android {
     kotlinOptions { jvmTarget = '1.8' }
 }
 dependencies { implementation files('libs/sherpa-onnx-2.0.4-classes.jar') }
+// Report exact packaged runtime classpath and archive notice entries, not just declared coordinates.
+tasks.register('runtimeEvidence') {
+    doLast {
+        configurations.debugRuntimeClasspath.files.sort { it.name }.each { f ->
+            if (!f.isFile()) throw new GradleException("Unexpected non-file runtime input")
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { input ->
+                byte[] buf = new byte[65536]
+                int n
+                while ((n = input.read(buf)) != -1) md.update(buf, 0, n)
+            }
+            println("RUNTIME_INPUT " + f.name + " " + f.length() + " " + md.digest().encodeHex().toString())
+            if (f.name.endsWith('.jar') || f.name.endsWith('.aar')) {
+                new java.util.zip.ZipFile(f).withCloseable { z ->
+                    z.entries().each { e ->
+                        if (!e.directory && e.name.toLowerCase(java.util.Locale.ROOT).matches('.*(license|notice|copying|copyright).*')) {
+                            if (e.size < 0 || e.size > 2097152) throw new GradleException("Notice size outside audit bounds")
+                            byte[] data = z.getInputStream(e).withCloseable { it.bytes }
+                            println("RUNTIME_NOTICE " + f.name + " " + e.name + " " + java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString())
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 GRADLE
 gradle --version | grep -Fx 'Gradle 8.9'
-gradle -p "$tmp" :app:compileDebugKotlin :app:compileDebugJavaWithJavac --no-daemon --max-workers=2
+gradle -p "$tmp" :app:compileDebugKotlin :app:compileDebugJavaWithJavac :app:runtimeEvidence --no-daemon --max-workers=2
 test ! -d "$tmp/app/build/outputs/apk"
 printf '%s\n' 'NEURAL_UNIFIED_COMPILE_ONLY=PASS'

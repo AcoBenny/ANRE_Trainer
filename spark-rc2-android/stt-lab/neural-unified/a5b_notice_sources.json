@@ -147,6 +147,70 @@
       "path": "license/NOTICE.txt",
       "blob": "80dbbefa483f605b7e69a1458f9f66b277b61988",
       "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v2.0.21/license/NOTICE.txt"
+    },
+    {
+      "name": "kissfft-bsd",
+      "repo": "mborgerding/kissfft",
+      "rev": "febd4caeed32e33ad8b2e0bb5ea77542c40f18ec",
+      "path": "LICENSES/BSD-3-Clause",
+      "blob": "b8d56812171eb511e50d06698700f8e8b5fb6c41",
+      "url": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/BSD-3-Clause"
+    },
+    {
+      "name": "kissfft-unlicense",
+      "repo": "mborgerding/kissfft",
+      "rev": "febd4caeed32e33ad8b2e0bb5ea77542c40f18ec",
+      "path": "LICENSES/Unlicense",
+      "blob": "95e1b746154a72b872480fac2c0c0c3cec915189",
+      "url": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/Unlicense"
+    },
+    {
+      "name": "eigen-ort-apache",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "COPYING.APACHE",
+      "blob": "61e948d2aaa3f7cd1db246b874d3b8ad1e8204fb",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.APACHE"
+    },
+    {
+      "name": "eigen-ort-bsd",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "COPYING.BSD",
+      "blob": "8964ddfdd0effc65e8dd90ea1d8c411efb30e5fd",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.BSD"
+    },
+    {
+      "name": "eigen-ort-minpack",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "COPYING.MINPACK",
+      "blob": "132cc3f33fa7fd4169a92b05241db59c8428a7ab",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.MINPACK"
+    },
+    {
+      "name": "eigen-ort-mpl2",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "COPYING.MPL2",
+      "blob": "ee6256cdb62a765749a71aae3abea32884301cd1",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.MPL2"
+    },
+    {
+      "name": "eigen-ort-readme",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "COPYING.README",
+      "blob": "11af93ca790a55f1a2acdc71bb36acd80874d378",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.README"
+    },
+    {
+      "name": "eigen-ort-license",
+      "repo": "eigen-mirror/eigen",
+      "rev": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "path": "LICENSE",
+      "blob": "a612ad9813b006ce81d1ee438dd784da99a54007",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/LICENSE"
     }
   ],
   "model_license": {
@@ -171,5 +235,11 @@
     "LiteRT AAR actual third-party attribution; NDK static libc++ attribution; actual debugRuntimeClasspath and Kotlin notices",
     "Owner model license acceptance and independent review as applicable",
     "Physical native inference and microphone/playback cancellation"
-  ]
+  ],
+  "eigen_sherpa": {
+    "url": "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
+    "sha256": "e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
+    "source": "https://github.com/k2-fsa/sherpa-onnx/blob/4d40f91e0ddedf4bc7937aee5a2ca5862785a745/cmake/eigen.cmake",
+    "status": "source archive pin recovered; inspect root license files, actual linkage separately"
+  }
 }
