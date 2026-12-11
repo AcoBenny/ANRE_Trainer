@@ -105,7 +105,8 @@ final class NaturalVoice {
     }
     private void hostCancel(){host.runOnUiThread(this::cancelCurrent);}
     void foreground(boolean active){foreground=active;neural.setForeground(active);if(!active){cancelCurrent();js("window.AnreNaturalVoice&&window.AnreNaturalVoice.cancel()");}}
-    void inputActive(boolean active){inputActive=active;if(active)cancelCurrent();}
+    void inputActive(boolean active){if(inputActive==active)return;inputActive=active;if(active)cancelCurrent();}
+    void prepareInput(java.util.function.Consumer<Boolean> done){inputActive(true);neural.quiesce(ok->{done.accept(ok);return Unit.INSTANCE;});}
     void close(){if(closed)return;foreground(false);neural.close();closed=true;web.removeJavascriptInterface("SparkVoice");if(tts!=null){tts.shutdown();tts=null;}}
     private final class Bridge {
         @JavascriptInterface public void importNeural(){host.runOnUiThread(()->{if(eligible()){cancelCurrent();if(neural.allowed())neural.chooseModel();else neuralStatus("Supertonic: calificarea runtime/licență nu este încă finalizată.");}});}

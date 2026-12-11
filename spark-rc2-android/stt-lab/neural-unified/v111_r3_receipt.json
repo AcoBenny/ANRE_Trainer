@@ -1,0 +1,51 @@
+{
+  "run": 48801443624,
+  "job": 150040232634,
+  "head": "3a0677a90e3685ab7736ff64f990f706cf62fb13",
+  "outcome": "success",
+  "raw_final": {
+    "setup": "success",
+    "litert": "success",
+    "java_kotlin": "success",
+    "patched": "success",
+    "package": "success"
+  },
+  "observed": {
+    "jvm": "70/70 unique assertions (same suite repeated during package)",
+    "compile": "PASS",
+    "signature": "v2 PASS",
+    "zipalign_16k": "PASS",
+    "protected_bank": "PASS",
+    "library_exact_bytes_inside_apk": "PASS",
+    "internet_permission": "ABSENT",
+    "native_abi": "arm64-v8a",
+    "minSdk": 28,
+    "targetSdk": 35,
+    "versionCode": 111,
+    "apk_bytes": 37866299,
+    "apk_sha256": "4d1010aafab9c2ddf853697777c3014b07cc07746aae5e0f086427df532971b1",
+    "artifacts": 0
+  },
+  "libraries": {
+    "libLiteRt.so": "e5b7e3413a8b428b1a1b669f368cf613058868bc7b63e10d0b9c2e6ba55c97d8",
+    "libspark_parakeet.so": "9718c4e369fdaaa448e5dcae12c55aa292d243d8ac7131259c4947e365bb72c9",
+    "libonnxruntime.so": "b0e5854593c017f4539cf19f4764bf3f8853ab8c6099d12ab118b3c023d57bb7",
+    "libsherpa-onnx-jni.so": "21b8c4ee9d63165f0e2f3727f12b4bb04b4d90c5bc35be697164b8ead6e6d73a"
+  },
+  "sherpa_classes_sha256": "9a265f3a7f9e3c28aaa2f7922f4725d33b4b0b7e72f565851b841e0333dfd4b3",
+  "notices_sha256": {
+    "ORT-LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "ORT-ThirdPartyNotices.txt": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+    "Sherpa-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "qualification": {
+    "patched_runtime_build_and_static_packaging": "PASS",
+    "r2_r3_binary_hash_match": "4/4",
+    "native_inference": "NOT_RUN",
+    "physical_qa": "NOT_RUN",
+    "license_admission": "HOLD",
+    "activation": "disabled",
+    "delivery": "HOLD; scratch APK deleted by workflow, no downloadable artifact"
+  },
+  "next": "Collect exact notices, review actual binary and transitive coverage; verify interlock delta; then single owner-test APK after admission."
+}

@@ -29,7 +29,8 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
     private final AndroidSpeechProbe probe;
     private final ParakeetCapture parakeet;
     private final ParakeetEntry parakeetEntry;
-    private boolean useParakeet;
+    private boolean useParakeet,inputPreparing;
+    private long generation;
     private boolean foreground, closed, armed, strict;
     private String active;
     private AlertDialog consent;
@@ -37,7 +38,7 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
         this.host=host;this.web=web;this.home=home;this.tts=tts;
         probe=new AndroidSpeechProbe(host,this);
         parakeetEntry=new ParakeetEntry(host,message->emit("status","",message));
-        parakeet=new ParakeetCapture(host,this,parakeetEntry);
+        parakeet=new ParakeetCapture(host,this,parakeetEntry,this::syncInput);
         web.addJavascriptInterface(new Bridge(),"SparkUnified");
     }
     private boolean local(){return !closed&&home.equals(web.getUrl());}
@@ -55,15 +56,18 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
         }catch(Exception ignored){}
     }
     void foreground(boolean value){foreground=value;probe.foreground(value);parakeet.foreground(value);parakeetEntry.foreground(value);if(!value)disarm();}
+    private boolean draining(){return inputPreparing||parakeet.isBusy();}
+    private void syncInput(){tts.inputActive(active!=null||draining());}
     void disarm(){
-        armed=false;active=null;
+        ++generation;armed=false;active=null;
         if(consent!=null){consent.dismiss();consent=null;}
-        probe.cancel();parakeet.cancel();tts.inputActive(false);emit("disarmed","","");
+        probe.cancel();parakeet.cancel();syncInput();emit("disarmed","","");
     }
     void close(){disarm();closed=true;probe.close();parakeet.close();web.removeJavascriptInterface("SparkUnified");}
     boolean result(int request,int result,android.content.Intent data){return parakeetEntry.result(request,result,data);}
     private void arm(String mode){
         if(!eligible()||armed||consent!=null)return;
+        if(draining()){emit("status","","Motorul vocal se eliberează. Reîncearcă după oprire.");return;}
         if(!"local".equals(mode)&&!"service".equals(mode)&&!"parakeet".equals(mode))return;
         boolean wantParakeet="parakeet".equals(mode);
         if(wantParakeet&&!parakeet.available()){emit("status","","Parakeet: runtime, model sau memorie indisponibile; microfonul rămâne oprit.");return;}
@@ -85,28 +89,33 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
         consent.show();
     }
     private void listen(String id){
-        if(!eligible()||!armed||active!=null||id==null||!id.matches("hf-[0-9]+-[0-9]+")||id.length()>100){emit("error",id,"NOT_ARMED_OR_BUSY");return;}
-        active=id;tts.inputActive(true);
-        boolean accepted=useParakeet?parakeet.start(id,"ro-RO"):probe.start(id,"ro-RO",strict,!strict);
-        if(!accepted&&id.equals(active)){active=null;tts.inputActive(false);emit("error",id,"START_REJECTED");}
+        if(!eligible()||!armed||active!=null||draining()||id==null||!id.matches("hf-[0-9]+-[0-9]+")||id.length()>100){emit("error",id,"NOT_ARMED_OR_BUSY");return;}
+        active=id;inputPreparing=true;final long attempt=++generation;
+        tts.prepareInput(ok->{
+            inputPreparing=false;
+            if(attempt!=generation||!id.equals(active)||!eligible()||!armed){syncInput();return;}
+            if(!ok){active=null;++generation;syncInput();emit("error",id,"TTS_RELEASE_FAILED");return;}
+            boolean accepted=useParakeet?parakeet.start(id,"ro-RO"):probe.start(id,"ro-RO",strict,!strict);
+            if(!accepted&&id.equals(active)){active=null;++generation;syncInput();emit("error",id,"START_REJECTED");}
+        });
     }
     @Override public void state(String id,String state){
         if(!id.equals(active))return;
         if("STARTING".equals(state)||"LISTENING".equals(state)||"PROCESSING".equals(state)){emit("state",id,state);return;}
-        active=null;tts.inputActive(false);emit("error",id,state);
+        active=null;++generation;syncInput();emit("error",id,state);
     }
     @Override public void partial(String id,String text){if(id.equals(active))emit("partial",id,text);}
     @Override public void result(String id,ArrayList<String> values,float[] confidence){
         if(!id.equals(active))return;
-        active=null;tts.inputActive(false);
+        active=null;++generation;syncInput();
         JSONArray a=new JSONArray();for(String v:values)a.put(v);emit("final",id,a);
     }
     private final class Bridge {
-        @JavascriptInterface public void importParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();parakeetEntry.choose();}});}
-        @JavascriptInterface public void restoreParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();parakeetEntry.restore();}});}
+        @JavascriptInterface public void importParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();if(draining())emit("status","","Așteaptă eliberarea motorului înainte de import.");else parakeetEntry.choose();}});}
+        @JavascriptInterface public void restoreParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();if(draining())emit("status","","Așteaptă eliberarea motorului înainte de verificare.");else parakeetEntry.restore();}});}
         @JavascriptInterface public void arm(String mode){host.runOnUiThread(()->UnifiedSpeech.this.arm(mode));}
         @JavascriptInterface public void listen(String id){host.runOnUiThread(()->UnifiedSpeech.this.listen(id));}
-        @JavascriptInterface public void cancelAttempt(){host.runOnUiThread(()->{active=null;probe.cancel();parakeet.cancel();tts.inputActive(false);});}
+        @JavascriptInterface public void cancelAttempt(){host.runOnUiThread(()->{++generation;active=null;probe.cancel();parakeet.cancel();syncInput();});}
         @JavascriptInterface public void stop(){host.runOnUiThread(UnifiedSpeech.this::disarm);}
     }
 }

@@ -27,15 +27,17 @@ public final class ParakeetCapture {
     private final Context context;
     private final AndroidSpeechProbe.Sink sink;
     private final Backend backend;
+    private final Runnable onIdle;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private boolean foreground,closed,busy;
     private String active;
     private AtomicBoolean token;
     private Runnable deadline;
-    public ParakeetCapture(Context c,AndroidSpeechProbe.Sink s,Backend b){
-        context=c.getApplicationContext();sink=s;backend=b;
+    public ParakeetCapture(Context c,AndroidSpeechProbe.Sink s,Backend b,Runnable idle){
+        context=c.getApplicationContext();sink=s;backend=b;onIdle=idle;
     }
+    public boolean isBusy(){checkMain();return busy;}
     private void checkMain(){if(Looper.myLooper()!=Looper.getMainLooper())throw new IllegalStateException("main required");}
     public boolean available(){checkMain();try{return !closed&&backend!=null&&backend.ready();}catch(RuntimeException|LinkageError e){return false;}}
     public void foreground(boolean value){checkMain();foreground=value;if(!value)cancel();}
@@ -88,9 +90,10 @@ public final class ParakeetCapture {
             if(rec!=null){try{rec.stop();}catch(RuntimeException ignored){}try{rec.release();}catch(RuntimeException ignored){}}
             Arrays.fill(frame,(short)0);Arrays.fill(audio,(short)0);if(input!=null)Arrays.fill(input,(short)0);
             final String value=result,reason=error;
-            main.post(()->{busy=false;if(!valid(id,t))return;clear();
+            main.post(()->{busy=false;try{
+                if(!valid(id,t))return;clear();
                 if(value==null)sink.state(id,reason);else{ArrayList<String> a=new ArrayList<>();a.add(value);sink.result(id,a,null);}
-            });
+            }finally{onIdle.run();}});
         }
     }
     private void clear(){if(deadline!=null){main.removeCallbacks(deadline);deadline=null;}active=null;token=null;}

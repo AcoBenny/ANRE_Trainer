@@ -44,7 +44,7 @@ mkdir -p "$tmp/app/src/main/java/ro/spark/memory/neural/lab"
 for f in ModelStore.java PlaybackGate.java WarmEngine.java SupertonicProbe.kt NeuralPlaybackWorker.kt NeuralEntry.kt; do
     cp "$LAB/$f" "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
 done
-cp "$HERE/"{ModelStore,ParakeetEntry}.java "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
+cp "$HERE/"{ModelStore,ParakeetEntry}.java "$HERE/"{NeuralEntry,NeuralPlaybackWorker}.kt "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
 javac --release 8 -d "$tmp/fixtures" "$HERE/ModelStore.java" "$LAB/"{WarmEngine,WarmEngineTest,ModelStoreTest,PlaybackGate,PlaybackGateTest}.java
 for t in WarmEngineTest ModelStoreTest PlaybackGateTest; do
     java -cp "$tmp/fixtures" "ro.spark.memory.neural.lab.$t"
