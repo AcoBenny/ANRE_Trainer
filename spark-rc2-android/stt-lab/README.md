@@ -68,3 +68,6 @@ Research and integration plan only; no native adapter implementation, no new APK
 
 ## Neural unified v109 source batch
 See [neural-unified/README.md](neural-unified/README.md). Integrated source overlay and PCM capture contract only; native inference and A5B admission remain HOLD; no APK/CI. Base v108 frozen.
+
+## v110 neural closure source batch
+See [neural-unified/README.md](neural-unified/README.md) and v110_receipt.json. Native JNI source and model import wired, exact pinned model metadata and tokenizer hash recovered, corrected-runtime source-build recipe prepared. Native qualification and A5B remain HOLD. No CI or APK.

@@ -100,6 +100,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(unifiedSpeech!=null&&unifiedSpeech.result(requestCode,resultCode,data))return;
         if(naturalVoice!=null&&naturalVoice.result(requestCode,resultCode,data))return;
         Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
         if (requestCode == OPEN && picker != null) {

@@ -42,7 +42,8 @@ mkdir -p "$tmp/app/src/main/java/ro/spark/memory/neural/lab"
 for f in ModelStore.java PlaybackGate.java WarmEngine.java SupertonicProbe.kt NeuralPlaybackWorker.kt NeuralEntry.kt; do
     cp "$LAB/$f" "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
 done
-javac --release 8 -d "$tmp/fixtures" "$LAB/"{WarmEngine,WarmEngineTest,ModelStore,ModelStoreTest,PlaybackGate,PlaybackGateTest}.java
+cp "$HERE/"{ModelStore,ParakeetEntry}.java "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
+javac --release 8 -d "$tmp/fixtures" "$HERE/ModelStore.java" "$LAB/"{WarmEngine,WarmEngineTest,ModelStoreTest,PlaybackGate,PlaybackGateTest}.java
 for t in WarmEngineTest ModelStoreTest PlaybackGateTest; do
     java -cp "$tmp/fixtures" "ro.spark.memory.neural.lab.$t"
 done
@@ -59,10 +60,10 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'ro.spark.memory.rc3.voiceneural'
-        minSdk 23
+        minSdk 28
         targetSdk 35
-        versionCode 109
-        versionName '1.0-rc3-neural-source-lab'
+        versionCode 110
+        versionName '1.0-rc3-neural-closure-lab'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }

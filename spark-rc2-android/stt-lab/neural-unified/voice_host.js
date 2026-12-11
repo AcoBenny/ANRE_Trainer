@@ -8,12 +8,12 @@ const bridge=window.SparkUnified,tts=window.AnreNaturalVoice;
 let state=core.initialSession(),queue=[],processing=false,retryTimer=null,feedbackTimer=null,armed=false,armingQuestion=null,feedbackReady=false,committing=false,diagnostics=[],typedPending=null,listenStarted=0;
 const node=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x;};
 const panel=node("section");panel.style.cssText="flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center";panel.setAttribute("aria-label","Hands-free experimental");
-const parakeet=node("button","Parakeet offline (experimental)"),local=node("button","Hands-free local"),service=node("button","Hands-free Android"),stop=node("button","STOP"),retry=node("button","Reascultă"),yes=node("button","Confirmă"),no=node("button","Respinge"),status=node("span","Hands-free experimental · oprit"),preview=node("span"),auto=node("input"),label=node("label"," Continuă automat după feedback"),diag=node("button","Diagnostic"),typed=node("input"),review=node("button","Verifică textul");
+const importParakeet=node("button","Importă model STT"),restoreParakeet=node("button","Verifică model STT"),parakeet=node("button","Parakeet offline (experimental)"),local=node("button","Hands-free local"),service=node("button","Hands-free Android"),stop=node("button","STOP"),retry=node("button","Reascultă"),yes=node("button","Confirmă"),no=node("button","Respinge"),status=node("span","Hands-free experimental · oprit"),preview=node("span"),auto=node("input"),label=node("label"," Continuă automat după feedback"),diag=node("button","Diagnostic"),typed=node("input"),review=node("button","Verifică textul");
 typed.type="text";typed.maxLength=500;typed.placeholder="Scrie / dictează cu tastatura";typed.autocomplete="off";typed.setAttribute("aria-label","Text manual sau dictare tastatură");typed.style.flexBasis="100%";
 const ime=node("small","Tastatura poate procesa dictarea online; folosește microfonul ei doar dacă accepți.");
 ime.style.flexBasis="100%";
 const limits=node("small","Android Voice disponibil pentru test; Supertonic / Parakeet blocate până la admiterea runtime. Full-duplex indisponibil.");limits.style.flexBasis="100%";
-auto.type="checkbox";auto.checked=true;label.prepend(auto);status.style.flexBasis=preview.style.flexBasis="100%";status.setAttribute("role","status");preview.setAttribute("aria-live","polite");[parakeet,local,service,stop,retry,yes,no,label,diag,status,preview,typed,review,ime,limits].forEach(x=>panel.appendChild(x));tools.appendChild(panel);
+auto.type="checkbox";auto.checked=true;label.prepend(auto);status.style.flexBasis=preview.style.flexBasis="100%";status.setAttribute("role","status");preview.setAttribute("aria-live","polite");[importParakeet,restoreParakeet,parakeet,local,service,stop,retry,yes,no,label,diag,status,preview,typed,review,ime,limits].forEach(x=>panel.appendChild(x));tools.appendChild(panel);
 function current(){
   try{if(!s.current||!s.mission||!Array.isArray(s.current.order))return null;
     const c=s.current,order=c.order.slice(),key=[s.session,c.id,s.feedback?s.seq-1:s.seq,order.join("")].join(":");
@@ -108,6 +108,7 @@ function onChange(){
   refresh();
 }
 function choose(mode){const c=current();if(!c||c.submitted)return;typedPending=null;armingQuestion=c.key;tts.cancel();bridge.arm(mode);}
+importParakeet.onclick=()=>{halt("Import model STT");bridge.importParakeet();};restoreParakeet.onclick=()=>{halt("Verific model STT");bridge.restoreParakeet();};
 parakeet.onclick=()=>choose("parakeet");local.onclick=()=>choose("local");service.onclick=()=>choose("service");
 stop.onclick=()=>halt("Hands-free oprit");
 retry.onclick=()=>dispatch({type:"manual-retry",epoch:state.epoch,question:state.question,userGesture:true});
@@ -130,7 +131,7 @@ window.AnreUnifiedVoice={stop:()=>halt("Hands-free oprit"),nativeEvent:(kind,id,
   if(kind==="error"){
     log("recognition-error",value);
     if(state.phase==="confirm")dispatch({type:"confirmation-failed",...match()});
-    else if(state.phase==="listening")dispatch({type:"recognition-error",...match(),recoverable:["RECOGNITION_ERROR_6","RECOGNITION_ERROR_7","RECOGNITION_ERROR_8","TIMEOUT"].includes(value)});
+    else if(state.phase==="listening")dispatch({type:"recognition-error",...match(),recoverable:["RECOGNITION_ERROR_6","RECOGNITION_ERROR_7","RECOGNITION_ERROR_8","TIMEOUT","NO_MATCH","WINDOW_LIMIT"].includes(value)});
     else if(state.phase==="await-host")dispatch({type:"navigation-final",...match(),command:null});
     return;
   }

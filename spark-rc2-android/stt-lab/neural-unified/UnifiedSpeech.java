@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import ro.spark.memory.stt.lab.AndroidSpeechProbe;
 import ro.spark.memory.stt.lab.ParakeetCapture;
+import ro.spark.memory.neural.lab.ParakeetEntry;
 
 /** Native foreground interlock; only explicit native consent arms a session.
  * The WebView owns neither microphone permission nor online consent.
@@ -27,6 +28,7 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
     private final NaturalVoice tts;
     private final AndroidSpeechProbe probe;
     private final ParakeetCapture parakeet;
+    private final ParakeetEntry parakeetEntry;
     private boolean useParakeet;
     private boolean foreground, closed, armed, strict;
     private String active;
@@ -34,8 +36,8 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
     UnifiedSpeech(Activity host,WebView web,String home,NaturalVoice tts) {
         this.host=host;this.web=web;this.home=home;this.tts=tts;
         probe=new AndroidSpeechProbe(host,this);
-        // Native inference backend intentionally unavailable pending exact admission.
-        parakeet=new ParakeetCapture(host,this,null);
+        parakeetEntry=new ParakeetEntry(host,message->emit("status","",message));
+        parakeet=new ParakeetCapture(host,this,parakeetEntry);
         web.addJavascriptInterface(new Bridge(),"SparkUnified");
     }
     private boolean local(){return !closed&&home.equals(web.getUrl());}
@@ -52,18 +54,19 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
             web.evaluateJavascript(out.toString(StandardCharsets.UTF_8.name()),null);
         }catch(Exception ignored){}
     }
-    void foreground(boolean value){foreground=value;probe.foreground(value);parakeet.foreground(value);if(!value)disarm();}
+    void foreground(boolean value){foreground=value;probe.foreground(value);parakeet.foreground(value);parakeetEntry.foreground(value);if(!value)disarm();}
     void disarm(){
         armed=false;active=null;
         if(consent!=null){consent.dismiss();consent=null;}
         probe.cancel();parakeet.cancel();tts.inputActive(false);emit("disarmed","","");
     }
     void close(){disarm();closed=true;probe.close();parakeet.close();web.removeJavascriptInterface("SparkUnified");}
+    boolean result(int request,int result,android.content.Intent data){return parakeetEntry.result(request,result,data);}
     private void arm(String mode){
         if(!eligible()||armed||consent!=null)return;
         if(!"local".equals(mode)&&!"service".equals(mode)&&!"parakeet".equals(mode))return;
         boolean wantParakeet="parakeet".equals(mode);
-        if(wantParakeet&&!parakeet.available()){emit("status","","Parakeet LiteRT: backend nativ necalificat; microfonul rămâne oprit.");return;}
+        if(wantParakeet&&!parakeet.available()){emit("status","","Parakeet: runtime, model sau memorie indisponibile; microfonul rămâne oprit.");return;}
         boolean wantLocal="local".equals(mode)||wantParakeet;
         if(wantLocal&&!wantParakeet&&(Build.VERSION.SDK_INT<31||!SpeechRecognizer.isOnDeviceRecognitionAvailable(host))){
             emit("status","","Motor local indisponibil; nu se trece online automat.");return;}
@@ -99,6 +102,8 @@ final class UnifiedSpeech implements AndroidSpeechProbe.Sink {
         JSONArray a=new JSONArray();for(String v:values)a.put(v);emit("final",id,a);
     }
     private final class Bridge {
+        @JavascriptInterface public void importParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();parakeetEntry.choose();}});}
+        @JavascriptInterface public void restoreParakeet(){host.runOnUiThread(()->{if(eligible()){disarm();parakeetEntry.restore();}});}
         @JavascriptInterface public void arm(String mode){host.runOnUiThread(()->UnifiedSpeech.this.arm(mode));}
         @JavascriptInterface public void listen(String id){host.runOnUiThread(()->UnifiedSpeech.this.listen(id));}
         @JavascriptInterface public void cancelAttempt(){host.runOnUiThread(()->{active=null;probe.cancel();parakeet.cancel();tts.inputActive(false);});}
