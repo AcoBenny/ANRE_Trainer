@@ -1,0 +1,22 @@
+{
+  "run": 48790580807,
+  "job": 150002247690,
+  "head": "acebf37655374b1f2072d46c38ee87f9a9837742",
+  "runner": "ubuntu-24.04",
+  "outcome": "failure",
+  "failure_step": "Confirm exact parent and allowed changes",
+  "log": "build_litert_native.sh: line 15: syntax error near unexpected token `('",
+  "root_cause": "JavaScript replacement expanded $' into unmatched suffix; line 10 lost closing quote and duplicated trailing script",
+  "checkout": "PASS",
+  "bank": "PASS",
+  "native_compile": "NOT_RUN",
+  "apk": "NOT_RUN",
+  "artifacts": 0,
+  "corrected_file": {
+    "git_blob": "bc2dd35c7242daab42c38a5d06a24cbd6efe439b",
+    "sha256": "e7567a9c48f94656f641b145aef0a64023f8fe93a16253ad82a320057ea12b7b",
+    "local_bash_n": "PASS",
+    "local_ndk_revision_gate": "4/4 PASS"
+  },
+  "scope": "one free standard Ubuntu retry under existing 120 minute per-job limit and user's explicit continuation; no distribution or paid cache"
+}

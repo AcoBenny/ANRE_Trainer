@@ -1,4 +1,4 @@
-name: ANRE SPARK v111 native qualification
+name: ANRE SPARK v111-R1 native qualification
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'ANRE SPARK v111 authorized free native qualification'
+    if: github.event.head_commit.message == 'ANRE SPARK v111-R1 authorized free native qualification'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -22,11 +22,12 @@ jobs:
       - name: Confirm exact parent and allowed changes
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 085a4c941af20ec811682e95e6f76faeeeb66a4e
+          test "$(git rev-parse HEAD^)" = acebf37655374b1f2072d46c38ee87f9a9837742
           test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
           git diff --name-only HEAD^ HEAD
           git diff --quiet HEAD^ HEAD -- spark-rc2-android/app
-          for script in "$LAB/"*.sh; do bash -n "$script"; done
+          test "$(git hash-object "$LAB/build_litert_native.sh")" = bc2dd35c7242daab42c38a5d06a24cbd6efe439b
+          for script in "$LAB/"*.sh; do echo "Checking $script"; bash -n "$script"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
