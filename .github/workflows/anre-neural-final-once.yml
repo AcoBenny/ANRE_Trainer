@@ -1,4 +1,4 @@
-name: ANRE SPARK v111-R2 native qualification
+name: ANRE SPARK v111-R3 native qualification
 on:
   push:
     branches:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'ANRE SPARK v111-R2 authorized free native qualification'
+    if: github.event.head_commit.message == 'ANRE SPARK v111-R3 authorized free native qualification'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -22,7 +22,7 @@ jobs:
       - name: Confirm exact parent and allowed changes
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = f73e58378cdb6d2d80fe738fd4de12257c3378c0
+          test "$(git rev-parse HEAD^)" = 6f91e9421dabd9d4b7f076869f2740224ab84372
           test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
           git diff --name-only HEAD^ HEAD
           git diff --quiet HEAD^ HEAD -- spark-rc2-android/app
@@ -45,6 +45,14 @@ jobs:
           echo "QROOT=$RUNNER_TEMP/spark-v111" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/spark-v111"
           cmake --version; ninja --version; java -version; gradle --version; df -h .
+      - name: Qualify Java Kotlin source and JVM fixtures
+        id: compile
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 20 --max-time 120 -o "$QROOT/mirror-probe.pom" https://maven-central.storage-download.googleapis.com/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom
+          grep -F 'javax.annotation-api' "$QROOT/mirror-probe.pom"
+          curl -fL --retry 2 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          bash "$LAB/compile_neural_unified.sh" "$QROOT/sherpa-classes.aar"
       - name: Qualify exact LiteRT CPU JNI compile
         id: litert
         continue-on-error: true
@@ -55,14 +63,6 @@ jobs:
           bash "$LAB/build_litert_native.sh" "$QROOT/litert-sdk.zip" "$QROOT/litert.aar" "$QROOT/lite"
           cat "$QROOT/lite/SHA256SUMS.txt"
           "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h -d -lW "$QROOT/lite/"*.so
-      - name: Qualify Java Kotlin source and JVM fixtures
-        id: compile
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          curl -fL --retry 2 -o "$QROOT/sherpa-old.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-2.0.3.aar
-          bash "$LAB/compile_neural_unified.sh" "$QROOT/sherpa-old.aar"
-          rm "$QROOT/sherpa-old.aar"
       - name: Rebuild corrected ONNX Runtime and Sherpa
         id: patched
         continue-on-error: true
@@ -87,7 +87,6 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          curl -fL --retry 2 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
           bash "$LAB/build_neural_scratch.sh" "$QROOT/sherpa-classes.aar" "$QROOT/lite" "$QROOT/patched" "$QROOT/package-receipt"
       - name: Final evidence and non-distribution gate
         if: always()

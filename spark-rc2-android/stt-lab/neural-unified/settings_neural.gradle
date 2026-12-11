@@ -1,0 +1,22 @@
+// Isolated scratch build; exact plugin versions remain declared in build.gradle.
+pluginManagement {
+    repositories {
+        google()
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'com.android.application') useModule("com.android.tools.build:gradle:${requested.version}")
+            if (requested.id.id == 'org.jetbrains.kotlin.android') useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+        }
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+    }
+}
+rootProject.name = 'SparkMemoryRC3'
+include ':app'

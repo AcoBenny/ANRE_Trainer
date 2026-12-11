@@ -8,18 +8,20 @@ UNIFIED="$APP/stt-lab/unified"
 AAR="${1:?Supply the exact local Sherpa AAR path}"
 : "${ANDROID_HOME:?Supply Android SDK root}"
 test -f "$ANDROID_HOME/platforms/android-35/android.jar"
-test "$(stat -c %s "$AAR")" = 52411426
-printf '%s  %s\n' 4c766e2e74c9d33d595338c21fe3b305c73ba45d47e96a235675c33142a2ec50 "$AAR" | sha256sum -c -
+test "$(stat -c %s "$AAR")" = 58117176
+printf '%s  %s\n' 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc "$AAR" | sha256sum -c -
 test "$(git hash-object "$APP/app/src/main/assets/index.html")" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
 grep -Fq 'NEURAL_ADMITTED = false' "$HERE/NaturalVoice.java"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cp "$APP/settings.gradle" "$tmp/"
+cp "$HERE/settings_neural.gradle" "$tmp/settings.gradle"
 mkdir -p "$tmp/app/src/main" "$tmp/app/libs" "$tmp/fixtures"
 cp -R "$APP/app/src/main/." "$tmp/app/src/main/"
-cp "$AAR" "$tmp/app/libs/sherpa-onnx-2.0.3.aar"
+unzip -p "$AAR" classes.jar > "$tmp/app/libs/sherpa-onnx-2.0.4-classes.jar"
+test -s "$tmp/app/libs/sherpa-onnx-2.0.4-classes.jar"
+sha256sum "$tmp/app/libs/sherpa-onnx-2.0.4-classes.jar"
 cp "$HERE/"{NaturalVoice,MainActivity,UnifiedSpeech}.java "$tmp/app/src/main/java/ro/spark/memory/"
-cp "$UNIFIED/AndroidManifest.xml" "$tmp/app/src/main/"
+sed 's/android:minSdkVersion="23"/android:minSdkVersion="28"/' "$UNIFIED/AndroidManifest.xml" > "$tmp/app/src/main/AndroidManifest.xml"
 mkdir -p "$tmp/app/src/main/res" "$tmp/app/src/main/java/ro/spark/memory/stt/lab"
 cp -R "$UNIFIED/res/." "$tmp/app/src/main/res/"
 cp "$APP/stt-lab/AndroidSpeechProbe.java" "$UNIFIED/"{SpeechLabActivity,SttMetrics}.java "$HERE/ParakeetCapture.java" "$tmp/app/src/main/java/ro/spark/memory/stt/lab/"
@@ -62,15 +64,15 @@ android {
         applicationId 'ro.spark.memory.rc3.voiceneural'
         minSdk 28
         targetSdk 35
-        versionCode 110
-        versionName '1.0-rc3-neural-closure-lab'
+        versionCode 111
+        versionName '1.0-rc3-neural-qualification-lab'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }
 }
-dependencies { implementation files('libs/sherpa-onnx-2.0.3.aar') }
+dependencies { implementation files('libs/sherpa-onnx-2.0.4-classes.jar') }
 GRADLE
 gradle --version | grep -Fx 'Gradle 8.9'
-gradle -p "$tmp" :app:compileDebugKotlin :app:compileDebugJavaWithJavac --no-daemon
+gradle -p "$tmp" :app:compileDebugKotlin :app:compileDebugJavaWithJavac --no-daemon --max-workers=2
 test ! -d "$tmp/app/build/outputs/apk"
 printf '%s\n' 'NEURAL_UNIFIED_COMPILE_ONLY=PASS'

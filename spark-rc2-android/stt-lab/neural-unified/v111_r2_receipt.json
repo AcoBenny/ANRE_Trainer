@@ -1,0 +1,62 @@
+{
+  "run": 48791725085,
+  "job": 150006271919,
+  "head": "6f91e9421dabd9d4b7f076869f2740224ab84372",
+  "outcome": "failure",
+  "proof": "raw job log read; step conclusion success for continue-on-error is not sufficient; final outcome COMPILE=failure",
+  "observed": {
+    "setup": "PASS",
+    "lite": "PASS",
+    "ort_sherpa": "PASS",
+    "jvm": {
+      "warm": 25,
+      "model": 19,
+      "playback": 26,
+      "total": 70
+    },
+    "compile": "FAIL dependency resolution 429 from repo.maven.apache.org, not javac/kotlinc",
+    "package": "SKIPPED",
+    "physical": "NOT_RUN",
+    "artifacts": 0
+  },
+  "native_sha256": {
+    "libLiteRt.so": "e5b7e3413a8b428b1a1b669f368cf613058868bc7b63e10d0b9c2e6ba55c97d8",
+    "libspark_parakeet.so": "9718c4e369fdaaa448e5dcae12c55aa292d243d8ac7131259c4947e365bb72c9",
+    "libonnxruntime.so": "b0e5854593c017f4539cf19f4764bf3f8853ab8c6099d12ab118b3c023d57bb7",
+    "libsherpa-onnx-jni.so": "21b8c4ee9d63165f0e2f3727f12b4bb04b4d90c5bc35be697164b8ead6e6d73a"
+  },
+  "notice_sha256": {
+    "ORT-LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "ORT-ThirdPartyNotices.txt": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+    "Sherpa-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "elf": {
+    "machine": "AArch64",
+    "all_load_align": "0x4000",
+    "observed_sherpa_needed": [
+      "libandroid.so",
+      "liblog.so",
+      "libonnxruntime.so",
+      "libm.so",
+      "libdl.so",
+      "libc.so"
+    ],
+    "observed_litert_needed": [
+      "libdl.so",
+      "libGLESv3.so",
+      "libEGL.so",
+      "libm.so",
+      "liblog.so",
+      "libc.so"
+    ],
+    "ort_external_cmp": "PASS",
+    "ort_soname": "libonnxruntime.so"
+  },
+  "limits": "Native libraries not uploaded; hashes and static inspection only, no byte reuse or physical native execution; notice completeness HOLD",
+  "repair": {
+    "mirror": "https://maven-central.storage-download.googleapis.com/maven2/",
+    "reference": "https://docs.cloud.google.com/docs/buildpacks/java",
+    "order": "Java/Kotlin with exact v2.0.4 classes only before native rebuild",
+    "new_build": "NOT_RUN at authoring"
+  }
+}

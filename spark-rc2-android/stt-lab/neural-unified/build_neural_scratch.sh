@@ -22,7 +22,7 @@ grep -Fq 'NEURAL_ADMITTED = false' "$HERE/NaturalVoice.java"
 grep -Fq 'RUNTIME_ADMITTED=false' "$HERE/ParakeetEntry.java"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cp "$APP/settings.gradle" "$tmp/"
+cp "$HERE/settings_neural.gradle" "$tmp/settings.gradle"
 mkdir -p "$tmp/app/src/main" "$tmp/app/libs" "$tmp/fixtures"
 cp -R "$APP/app/src/main/." "$tmp/app/src/main/"
 unzip -p "$AAR" classes.jar > "$tmp/app/libs/sherpa-onnx-2.0.4-classes.jar"
@@ -94,7 +94,7 @@ android {
 dependencies { implementation files('libs/sherpa-onnx-2.0.4-classes.jar') }
 GRADLE
 gradle --version | grep -Fx 'Gradle 8.9'
-gradle -p "$tmp" :app:assembleDebug --no-daemon
+gradle -p "$tmp" :app:assembleDebug --no-daemon --max-workers=2
 apk="$tmp/app/build/outputs/apk/debug/app-debug.apk"
 bt="$ANDROID_HOME/build-tools/35.0.0"
 mkdir "$OUT"
