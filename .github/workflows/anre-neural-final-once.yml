@@ -1,4 +1,4 @@
-name: ANRE SPARK v111-R4 focused A5B evidence
+name: ANRE SPARK v112 owner test APK
 on:
   push:
     branches:
@@ -9,9 +9,9 @@ permissions:
   contents: read
 jobs:
   qualify:
-    if: github.event.head_commit.message == 'ANRE SPARK v111-R4 authorized focused A5B evidence'
+    if: github.event.head_commit.message == 'ANRE SPARK v112 authorized owner test APK'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 120
     env:
       LAB: spark-rc2-android/stt-lab/neural-unified
     steps:
@@ -22,16 +22,14 @@ jobs:
       - name: Confirm exact parent and allowed changes
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 99ad0cc8c124982a0608b34ca6db5e64052ae7f6
+          test "$(git rev-parse HEAD^)" = 281b87566627d86de58440719e51a10b11b2dd0b
           test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
           git diff --name-only HEAD^ HEAD
           git diff --quiet HEAD^ HEAD -- spark-rc2-android/app
           test "$(git hash-object "$LAB/build_litert_native.sh")" = bc2dd35c7242daab42c38a5d06a24cbd6efe439b
           test "$(git hash-object "$LAB/provision_android.sh")" = 07378977198088ccb89125bd753ddf39f4c46097
           for script in "$LAB/"*.sh; do echo "Checking $script"; bash -n "$script"; done
-          python3 -m py_compile "$LAB/collect_a5b_notices.py" "$LAB/audit_a5b_archives.py"
-          grep -Fq "NEURAL_ADMITTED = false" "$LAB/NaturalVoice.java"
-          grep -Fq "RUNTIME_ADMITTED=false" "$LAB/ParakeetEntry.java"
+          python3 -m py_compile "$LAB/prepare_owner_notices.py"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -48,41 +46,66 @@ jobs:
           echo "QROOT=$RUNNER_TEMP/spark-v111" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/spark-v111"
           cmake --version; ninja --version; java -version; gradle --version; df -h .
-      - name: Qualify interlock Java Kotlin delta and JVM fixtures
+      - name: Qualify Java Kotlin source and JVM fixtures
         id: compile
-        continue-on-error: true
         run: |
           set -euo pipefail
           curl -fL --retry 2 --connect-timeout 20 --max-time 120 -o "$QROOT/mirror-probe.pom" https://maven-central.storage-download.googleapis.com/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom
           grep -F 'javax.annotation-api' "$QROOT/mirror-probe.pom"
           curl -fL --retry 2 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
           bash "$LAB/compile_neural_unified.sh" "$QROOT/sherpa-classes.aar"
-      - name: Collect exact pinned source notice texts
-        id: sources
-        continue-on-error: true
+      - name: Qualify exact LiteRT CPU JNI compile
+        id: litert
         run: |
           set -euo pipefail
-          python3 "$LAB/collect_a5b_notices.py" "$LAB/a5b_notice_sources.json" "$QROOT/source-notices"
-          cd "$QROOT/source-notices"
-          printf '%s  %s\n' 2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c ort-license.txt 0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2 ort-third-party.txt cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 sherpa.txt | sha256sum -c -
-      - name: Inspect exact upstream runtime archives and NDK notice inputs
-        id: archives
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          if [[ ! -f "$QROOT/sherpa-classes.aar" ]]; then curl -fL --retry 2 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar; fi
+          curl -fL --retry 2 -o "$QROOT/litert-sdk.zip" https://github.com/google-ai-edge/LiteRT/releases/download/v2.3.0/litert_cc_sdk.zip
           curl -fL --retry 2 -o "$QROOT/litert.aar" https://dl.google.com/android/maven2/com/google/ai/edge/litert/litert/2.3.0/litert-2.3.0.aar
-          curl -fL --retry 2 -o "$QROOT/eigen.tar.gz" https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
-          python3 "$LAB/audit_a5b_archives.py" "$QROOT/sherpa-classes.aar" "$QROOT/litert.aar" "$QROOT/eigen.tar.gz"
-          find "$ANDROID_NDK" -maxdepth 2 -type f \( -iname '*notice*' -o -iname '*license*' -o -iname '*copying*' \) -print0 | sort -z | xargs -0 -r sha256sum
-      - name: Evidence-only completion
-        if: always()
-        env:
-          SETUP: ${{ steps.setup.outcome }}
-          COMPILE: ${{ steps.compile.outcome }}
-          SOURCES: ${{ steps.sources.outcome }}
-          ARCHIVES: ${{ steps.archives.outcome }}
+          bash "$LAB/build_litert_native.sh" "$QROOT/litert-sdk.zip" "$QROOT/litert.aar" "$QROOT/lite"
+          cat "$QROOT/lite/SHA256SUMS.txt"
+          "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h -d -lW "$QROOT/lite/"*.so
+      - name: Rebuild corrected ONNX Runtime and Sherpa
+        id: patched
         run: |
-          printf 'setup=%s\ninterlock_compile=%s\nsource_notices=%s\narchive_inspection=%s\n' "$SETUP" "$COMPILE" "$SOURCES" "$ARCHIVES"
-          printf '%s\n' 'NATIVE_REBUILD=NOT_REQUESTED; reuse R2/R3 exact evidence' 'LICENSE_ADMISSION=HOLD pending actual coverage/owner review' 'PHYSICAL=NOT_RUN' 'DELIVERY=HOLD; no APK or native binaries uploaded'
-          test "$SETUP/$COMPILE/$SOURCES/$ARCHIVES" = success/success/success/success
+          set -euo pipefail
+          for entry in "microsoft/onnxruntime 0d68ff6b3b72b04aac578decd6c4c45d322bb962 ort" "k2-fsa/sherpa-onnx 4d40f91e0ddedf4bc7937aee5a2ca5862785a745 sherpa"; do
+            read -r remote sha name <<< "$entry"
+            git init -q "$QROOT/$name"
+            git -C "$QROOT/$name" remote add origin "https://github.com/$remote.git"
+            git -C "$QROOT/$name" fetch --depth 1 origin "$sha"
+            git -C "$QROOT/$name" checkout --detach FETCH_HEAD
+            test "$(git -C "$QROOT/$name" rev-parse HEAD)" = "$sha"
+          done
+          bash "$LAB/build_patched_sherpa.sh" "$QROOT/ort" "$QROOT/sherpa" "$QROOT/patched"
+          cat "$QROOT/patched/SHA256SUMS.txt" "$QROOT/patched/ELF.txt" "$QROOT/patched/STATUS.txt"
+          git -C "$QROOT/ort" submodule status --recursive
+          git -C "$QROOT/sherpa" submodule status --recursive
+          df -h .
+      - name: Match all four native identities against R2 and R3
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' \
+            e5b7e3413a8b428b1a1b669f368cf613058868bc7b63e10d0b9c2e6ba55c97d8 "$QROOT/lite/libLiteRt.so" \
+            9718c4e369fdaaa448e5dcae12c55aa292d243d8ac7131259c4947e365bb72c9 "$QROOT/lite/libspark_parakeet.so" \
+            b0e5854593c017f4539cf19f4764bf3f8853ab8c6099d12ab118b3c023d57bb7 "$QROOT/patched/arm64-v8a/libonnxruntime.so" \
+            21b8c4ee9d63165f0e2f3727f12b4bb04b4d90c5bc35be697164b8ead6e6d73a "$QROOT/patched/arm64-v8a/libsherpa-onnx-jni.so" | sha256sum -c -
+          test "$(find "$QROOT/lite" "$QROOT/patched/arm64-v8a" -maxdepth 1 -name '*.so' | wc -l)" = 4
+      - name: Assemble exact notice bundle and owner-test candidate
+        id: package
+        run: |
+          set -euo pipefail
+          python3 "$LAB/prepare_owner_notices.py" "$LAB/a5b_notice_sources.json" "$LAB/v111_r4_receipt.json" "$QROOT/litert.aar" "$ANDROID_NDK" "$QROOT/patched/ort-build" "$QROOT/notices"
+          bash "$LAB/build_neural_owner_test.sh" "$QROOT/sherpa-classes.aar" "$QROOT/lite" "$QROOT/patched" "$QROOT/owner-test" "$QROOT/notices"
+      - name: Store one verified owner-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-Neural-v112-owner-test
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-Neural-v112-owner-test.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Final evidence
+        if: always()
+        run: |
+          printf '%s\n' 'OWNER_TEST_ONLY; no stable promotion, merge, or release' 'PHYSICAL_INFERENCE=NOT_RUN; user must test' 'No model weights uploaded; explicit on-device license acceptance required for Supertonic.'

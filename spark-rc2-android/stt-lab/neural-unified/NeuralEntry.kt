@@ -31,15 +31,19 @@ class NeuralEntry(private val host: Activity,
     private var pending = false
     private var epoch = 0L
     private var cancellation = AtomicBoolean(false)
+    private var licenseAccepted = false
+    private var licenseDialog: AlertDialog? = null
     // All public methods except the internal IO job must run on the main thread.
     fun setForeground(value: Boolean) {
         foreground = value
+        if (!value) licenseDialog?.dismiss()
         worker?.setForeground(value)
     }
-    fun ready(): Boolean = admitted && !closed && worker != null
+    fun ready(): Boolean = admitted && licenseAccepted && !closed && worker != null
     fun allowed(): Boolean = admitted && !closed
     fun restoreModel() {
         if (closed || !foreground || !admitted || pending || worker != null) return
+        if (!licenseAccepted) { confirmLicense { restoreModel() }; return }
         val token = AtomicBoolean(false)
         cancellation = token
         val generation = ++epoch
@@ -63,23 +67,38 @@ class NeuralEntry(private val host: Activity,
             }
         }
     }
+    private fun confirmLicense(next: ()->Unit) {
+        if (closed || !foreground || !admitted || pending || licenseDialog != null) return
+        val license = try {
+            val b = host.assets.open("neural-notices/supertonic-original.txt").use { it.readBytes() }
+            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it.toInt() and 255) }
+            require(b.size == 15007 && digest == "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f")
+            String(b, Charsets.UTF_8)
+        } catch (_: Exception) {
+            state("Licența originală nu este disponibilă sau nu corespunde. Motorul rămâne oprit.")
+            return
+        }
+        val dialog = AlertDialog.Builder(host)
+            .setTitle("Supertonic 3 INT8 • test experimental")
+            .setMessage("Voce generată de AI. Test local, nu o validare ANRE. Citește licența originală și restricțiile de utilizare. Modelul se obține separat.\n\n" + license)
+            .setNegativeButton("Renunță",null)
+            .setPositiveButton("Am citit și accept") { _,_ ->
+                if (!closed && foreground && !pending) { licenseAccepted=true; next() }
+            }.create()
+        licenseDialog=dialog
+        dialog.setOnDismissListener { licenseDialog=null }
+        dialog.show()
+    }
     fun chooseModel() {
         if (closed || !foreground || !admitted || pending || worker != null) return
-        AlertDialog.Builder(host)
-            .setTitle("Model vocal experimental")
-            .setMessage("Alege folderul extras Supertonic 3 INT8. Modelul este supus OpenRAIL-M. Vocea este generată de AI. Nu se descarcă nimic automat. Consultă licența originală și restricțiile înainte de utilizare.")
-            .setNegativeButton("Anulează",null)
-            .setPositiveButton("Am citit licența; alege folderul") { _,_ ->
-                if (!closed && foreground && !pending) {
-                    pending = true
-                    try { host.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_MODEL) }
-                    catch (_: RuntimeException) { pending = false; state("Selector indisponibil") }
-                }
-            }.show()
+        if (!licenseAccepted) { confirmLicense { chooseModel() }; return }
+        pending = true
+        try { host.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_MODEL) }
+        catch (_: RuntimeException) { pending = false; state("Selector indisponibil") }
     }
     fun result(request: Int, result: Int, data: Intent?): Boolean {
         if (request != REQUEST_MODEL) return false
-        if (!pending || closed) return true
+        if (!pending || closed || !licenseAccepted) return true
         pending = false
         if (result != Activity.RESULT_OK || data?.data == null) return true
         val uri = data.data!!
@@ -144,6 +163,7 @@ class NeuralEntry(private val host: Activity,
     fun close() {
         if (closed) return
         closed = true
+        licenseDialog?.dismiss()
         epoch++
         cancellation.set(true)
         worker?.close()

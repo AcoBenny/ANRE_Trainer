@@ -1,0 +1,313 @@
+{
+  "run": 48806869586,
+  "job": 150059490878,
+  "head": "281b87566627d86de58440719e51a10b11b2dd0b",
+  "outcome": "success",
+  "raw_final": {
+    "setup": "success",
+    "interlock_compile": "success",
+    "source_notices": "success",
+    "archive_inspection": "success"
+  },
+  "jvm": "70/70",
+  "source_notices": [
+    {
+      "name": "ort-license",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/0d68ff6b3b72b04aac578decd6c4c45d322bb962/LICENSE",
+      "blob": "48bc6bb4996ac924359e8e28b9ae88970e5ed3fc",
+      "status": "PASS",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073
+    },
+    {
+      "name": "ort-third-party",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/0d68ff6b3b72b04aac578decd6c4c45d322bb962/ThirdPartyNotices.txt",
+      "blob": "fbd9f9a95f6013d8ecaef81e02b0033e5882a675",
+      "status": "PASS",
+      "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+      "bytes": 325054
+    },
+    {
+      "name": "sherpa",
+      "url": "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/4d40f91e0ddedf4bc7937aee5a2ca5862785a745/LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "status": "PASS",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "litert",
+      "url": "https://raw.githubusercontent.com/google-ai-edge/LiteRT/4352e261d3f1b3cda00345db5dbd75859d3bf0d3/LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "status": "PASS",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "name": "fbank",
+      "url": "https://raw.githubusercontent.com/csukuangfj/kaldi-native-fbank/v1.23.3/LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "status": "PASS",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "kaldi-io",
+      "url": "https://raw.githubusercontent.com/csukuangfj/kaldi_native_io/v1.23.2/LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "status": "PASS",
+      "sha256": "a682d6efd1ee5dee08a8e405c233c2c198ea70ae0718129daa83ab58cfe31c5d",
+      "bytes": 11728
+    },
+    {
+      "name": "kissfft",
+      "url": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/COPYING",
+      "blob": "6b4b622e7bd7053be8531deaf4242603bca4c85b",
+      "status": "PASS",
+      "sha256": "a2840585f8411be8e6826a31ef15ae65c950bd74a2437a73b013398a934ad0c6",
+      "bytes": 246
+    },
+    {
+      "name": "openfst",
+      "url": "https://raw.githubusercontent.com/csukuangfj/openfst/v1.8.5-2026-11-21/COPYING",
+      "blob": "d0d7ee0b8011b1a38155219ba1497e03238c5faa",
+      "status": "PASS",
+      "sha256": "4300529197035fd3452350718a0b8cee984e9412c9932d7f35fcde849fc97a4b",
+      "bytes": 559
+    },
+    {
+      "name": "utf8proc",
+      "url": "https://raw.githubusercontent.com/JuliaStrings/utf8proc/v2.12.0/LICENSE.md",
+      "blob": "f18b1f3abdcb55e82ecdd84f476e7f366b00183b",
+      "status": "PASS",
+      "sha256": "3b510150d34f248a221bb88e1d811238d6c6c18b51231822c42974c39bb07256",
+      "bytes": 5125
+    },
+    {
+      "name": "kaldifst",
+      "url": "https://raw.githubusercontent.com/k2-fsa/kaldifst/v1.9.2/LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "status": "PASS",
+      "sha256": "a682d6efd1ee5dee08a8e405c233c2c198ea70ae0718129daa83ab58cfe31c5d",
+      "bytes": 11728
+    },
+    {
+      "name": "kaldi-decoder",
+      "url": "https://raw.githubusercontent.com/k2-fsa/kaldi-decoder/v0.6.5/LICENSE",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "status": "PASS",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "kaldi-hmm-gmm",
+      "url": "https://raw.githubusercontent.com/csukuangfj/kaldi-hmm-gmm/v1.4.0/LICENSE",
+      "blob": "ee06cfc772ef1c8ed22f28527fe4cee5aa06b246",
+      "status": "PASS",
+      "sha256": "a682d6efd1ee5dee08a8e405c233c2c198ea70ae0718129daa83ab58cfe31c5d",
+      "bytes": 11728
+    },
+    {
+      "name": "sentencepiece",
+      "url": "https://raw.githubusercontent.com/pkufool/simple-sentencepiece/v0.7/LICENSE",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "status": "PASS",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "name": "json",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.12.0/LICENSE.MIT",
+      "blob": "a1dacc8dbbd907c4b622ff1f08e279c27465dcbc",
+      "status": "PASS",
+      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603",
+      "bytes": 1076
+    },
+    {
+      "name": "websocketpp",
+      "url": "https://raw.githubusercontent.com/zaphoyd/websocketpp/b9aeec6eaf3d5610503439b4fae3581d9aff08e8/COPYING",
+      "blob": "14fb71561aaf24f8dbb94d3b4a4b3ddeb6829c46",
+      "status": "PASS",
+      "sha256": "5ba81a1ed402517dce2581fa2d4042baf6a9c8ca0fe94fa6a7043ce6ab23064f",
+      "bytes": 7494
+    },
+    {
+      "name": "asio",
+      "url": "https://raw.githubusercontent.com/chriskohlhoff/asio/asio-1-24-0/asio/LICENSE_1_0.txt",
+      "blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2",
+      "status": "PASS",
+      "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+      "bytes": 1338
+    },
+    {
+      "name": "kotlin",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v2.0.21/license/LICENSE.txt",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "status": "PASS",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "name": "kotlin-notice",
+      "url": "https://raw.githubusercontent.com/JetBrains/kotlin/v2.0.21/license/NOTICE.txt",
+      "blob": "80dbbefa483f605b7e69a1458f9f66b277b61988",
+      "status": "PASS",
+      "sha256": "0b09a83d3ef7795c7dec65e815866597c066c53898f2852a76599b8f5552941a",
+      "bytes": 482
+    },
+    {
+      "name": "kissfft-bsd",
+      "url": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/BSD-3-Clause",
+      "blob": "b8d56812171eb511e50d06698700f8e8b5fb6c41",
+      "status": "PASS",
+      "sha256": "4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed",
+      "bytes": 1830
+    },
+    {
+      "name": "kissfft-unlicense",
+      "url": "https://raw.githubusercontent.com/mborgerding/kissfft/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec/LICENSES/Unlicense",
+      "blob": "95e1b746154a72b872480fac2c0c0c3cec915189",
+      "status": "PASS",
+      "sha256": "c543dab3c100d8741a83b02f397746b1e10fc0046f30b942f308191a68e99407",
+      "bytes": 1521
+    },
+    {
+      "name": "eigen-ort-apache",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.APACHE",
+      "blob": "61e948d2aaa3f7cd1db246b874d3b8ad1e8204fb",
+      "status": "PASS",
+      "sha256": "03379001a7b12a2ec997a25554247d985270b353c10d5bafee9ac8d6519820b7",
+      "bytes": 11362
+    },
+    {
+      "name": "eigen-ort-bsd",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.BSD",
+      "blob": "8964ddfdd0effc65e8dd90ea1d8c411efb30e5fd",
+      "status": "PASS",
+      "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb",
+      "bytes": 1517
+    },
+    {
+      "name": "eigen-ort-minpack",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.MINPACK",
+      "blob": "132cc3f33fa7fd4169a92b05241db59c8428a7ab",
+      "status": "PASS",
+      "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0",
+      "bytes": 2193
+    },
+    {
+      "name": "eigen-ort-mpl2",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.MPL2",
+      "blob": "ee6256cdb62a765749a71aae3abea32884301cd1",
+      "status": "PASS",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "bytes": 16727
+    },
+    {
+      "name": "eigen-ort-readme",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/COPYING.README",
+      "blob": "11af93ca790a55f1a2acdc71bb36acd80874d378",
+      "status": "PASS",
+      "sha256": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
+      "bytes": 264
+    },
+    {
+      "name": "eigen-ort-license",
+      "url": "https://raw.githubusercontent.com/eigen-mirror/eigen/1d8b82b0740839c0de7f1242a3585e3390ff5f33/LICENSE",
+      "blob": "a612ad9813b006ce81d1ee438dd784da99a54007",
+      "status": "PASS",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "bytes": 16725
+    },
+    {
+      "name": "supertonic-original",
+      "url": "https://huggingface.co/Supertone/supertonic-3/raw/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE",
+      "status": "PASS",
+      "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f",
+      "bytes": 15007
+    }
+  ],
+  "archive_notices": [
+    {
+      "package": "litert.aar",
+      "entry": "LICENSE",
+      "sha256": "71c6915d04265772a0339bed47276942c678b45cc01534210ebe6984fd1aec65",
+      "bytes": 13575
+    },
+    {
+      "package": "litert.aar",
+      "entry": "THIRD_PARTY_NOTICE.txt",
+      "sha256": "db6e1ff4b16c11eb01c45f135928527a50a05282739054686793ec70f442f119",
+      "bytes": 1960672
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/COPYING.APACHE",
+      "sha256": "03379001a7b12a2ec997a25554247d985270b353c10d5bafee9ac8d6519820b7",
+      "bytes": 11362
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/COPYING.BSD",
+      "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb",
+      "bytes": 1517
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/COPYING.MINPACK",
+      "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0",
+      "bytes": 2193
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/COPYING.MPL2",
+      "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+      "bytes": 16727
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/COPYING.README",
+      "sha256": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
+      "bytes": 264
+    },
+    {
+      "package": "eigen.tar.gz",
+      "entry": "eigen-5.0.1/LICENSE",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "bytes": 16725
+    }
+  ],
+  "archive_counts": {
+    "sherpa-classes.aar": 0,
+    "litert.aar": 2,
+    "eigen.tar.gz": 6
+  },
+  "runtime_classpath": [
+    {
+      "file": "annotations-13.0.jar",
+      "bytes": 17536,
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "file": "kotlin-stdlib-2.0.21.jar",
+      "bytes": 1747660,
+      "sha256": "f31cc53f105a7e48c093683bbd5437561d1233920513774b470805641bedbc09"
+    },
+    {
+      "file": "sherpa-onnx-2.0.4-classes.jar",
+      "bytes": 263418,
+      "sha256": "9a265f3a7f9e3c28aaa2f7922f4725d33b4b0b7e72f565851b841e0333dfd4b3"
+    }
+  ],
+  "ndk_notices": [
+    {
+      "name": "NOTICE",
+      "sha256": "faf0dc52cf6ce9ab09a04b0c074a378dd2565ee1ed9bc1179d83793bcdba012e"
+    },
+    {
+      "name": "NOTICE.toolchain",
+      "sha256": "789714a9076571c580cf531bdcebec776a4d889c12c3c1108adafc6e4338710a"
+    }
+  ],
+  "limits": "R4 did not execute native inference, rebuild or export APK. Interlock Java/Kotlin compile PASS only. Actual source and package notice identity verified; complete coverage is not independent legal certification."
+}

@@ -36,7 +36,7 @@ public final class ParakeetEntry implements ParakeetCapture.Backend {
  @Override public boolean ready(){return supported()&&!quarantined&&verified!=null&&headroom();}
  private boolean allowed(){if(!foreground||pending||selecting||consent!=null||stopped.get())return false;if(!supported()||quarantined){status.show("Parakeet: runtime neadmis sau Android/ABI incompatibil.");return false;}return true;}
  public void choose(){if(!allowed())return;
-  consent=new AlertDialog.Builder(host).setTitle("Import Parakeet Redux offline").setMessage("Alege folderul local cu cele patru fișiere ale modelului CPU. CC BY 4.0: NVIDIA, Moondream, LiteRT Community. Nu se descarcă automat nimic.").setNegativeButton("Renunță",null).setPositiveButton("Alege folder",(d,w)->{if(!foreground||stopped.get()||pending)return;selecting=true;try{host.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),REQUEST);}catch(RuntimeException e){selecting=false;status.show("Selector indisponibil.");}}).create();
+  consent=new AlertDialog.Builder(host).setTitle("Import Parakeet Redux offline").setMessage("Alege folderul local cu cele patru fișiere ale modelului CPU. Test experimental. CC BY 4.0: NVIDIA, Moondream, LiteRT Community (conversie/quantizare). Licență: https://creativecommons.org/licenses/by/4.0/. Nu se descarcă automat nimic.").setNegativeButton("Renunță",null).setPositiveButton("Alege folder",(d,w)->{if(!foreground||stopped.get()||pending)return;selecting=true;try{host.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),REQUEST);}catch(RuntimeException e){selecting=false;status.show("Selector indisponibil.");}}).create();
   consent.setOnDismissListener(d->consent=null);consent.show();
  }
  public void restore(){if(allowed())prepare(null);}
