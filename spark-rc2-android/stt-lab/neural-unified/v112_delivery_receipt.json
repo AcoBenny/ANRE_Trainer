@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "scope": "Owner-test APK delivery, not stable release or independent legal/physical certification",
+  "run_id": 48808678298,
+  "job_id": 150065902027,
+  "build_commit": "e474039e843ac2303a76b8432df061cc5e54a88d",
+  "outcome": "success",
+  "artifact": {
+    "id": 16537786798,
+    "name": "SPARK-Neural-v112-owner-test",
+    "url": "https://github.com/AcoBenny/ANRE_Trainer/actions/runs/48808678298/artifacts/16537786798",
+    "expires_at": "2026-12-12T15:22:49Z",
+    "bytes": 38604313,
+    "sha256": "9b71eab300438447d58d083956be0f671e04daa56150966b894f0bc49f93fa92"
+  },
+  "apk": {
+    "name": "SPARK-Neural-v112-owner-test.apk",
+    "bytes": 38603916,
+    "sha256": "1b95bb6d35c0027ee42e32f35a8c6285536639678060260407da0dfed1fe0409",
+    "version_code": 112,
+    "application_id": "ro.spark.memory.rc3.voiceneural",
+    "abi": "arm64-v8a",
+    "min_sdk": 28,
+    "target_sdk": 35,
+    "signature_v2": "PASS runner",
+    "zip_16k": "PASS runner",
+    "bank": "PASS runner",
+    "internet_permission": "ABSENT runner"
+  },
+  "observations": {
+    "raw_job": "SUCCESS",
+    "native_hash_match_R2_R3": "4/4 PASS",
+    "jvm": "70/70 unique; repeated suite in build",
+    "notice_source_identity": "29/29 PASS",
+    "notice_bundle_files_before_manifest_and_commit": 42,
+    "notice_assets_total": 44,
+    "classpath_R4": "PASS",
+    "downloaded_zip_sha256_independent": "PASS container",
+    "extracted_apk_sha256_independent": "PASS container",
+    "zip_apk_crc_and_duplicate_entries": "PASS container",
+    "notice_manifest_sha256": "42/42 PASS container",
+    "supertonic_original_sha256": "PASS container",
+    "source_commit_asset": "PASS container",
+    "native_sha256": "4/4 match container",
+    "model_weights": "NOT_BUNDLED",
+    "activation": "explicit experimental owner-test overlay; compile/package PASS, not executed on device",
+    "physical_inference": "NOT_RUN",
+    "independent_legal_certification": "NOT_RUN"
+  },
+  "native_sha256": {
+    "libLiteRt.so": "e5b7e3413a8b428b1a1b669f368cf613058868bc7b63e10d0b9c2e6ba55c97d8",
+    "libonnxruntime.so": "b0e5854593c017f4539cf19f4764bf3f8853ab8c6099d12ab118b3c023d57bb7",
+    "libsherpa-onnx-jni.so": "21b8c4ee9d63165f0e2f3727f12b4bb04b4d90c5bc35be697164b8ead6e6d73a",
+    "libspark_parakeet.so": "9718c4e369fdaaa448e5dcae12c55aa292d243d8ac7131259c4947e365bb72c9"
+  },
+  "next": "Owner physical campaign: offline import both model packs, explicit Supertonic license acceptance, Romanian narration and exact commands, STOP/background/continuity, memory/thermal/latency and protected educational flow. No stable promotion or new CI."
+}
