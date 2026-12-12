@@ -54,6 +54,7 @@ cp "$FLUID/"{NaturalVoice,UnifiedSpeech}.java "$tmp/app/src/main/java/ro/spark/m
 cp "$ZEN/"{MainActivity,SmartVoiceSetup,DownloadNetworkPolicy}.java "$tmp/app/src/main/java/ro/spark/memory/"
 cp "$ZEN/"{zen.js,zen.css} "$tmp/app/src/main/assets/"
 node --check "$ZEN/zen.js"
+node --check "$ZEN/voice_host.js"
 sed -e 's/android:minSdkVersion="23"/android:minSdkVersion="28"/' -e '/android.permission.RECORD_AUDIO/a\    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>' "$UNIFIED/AndroidManifest.xml" > "$tmp/app/src/main/AndroidManifest.xml"
 grep -Fq 'NEURAL_ADMITTED = false' "$FLUID/NaturalVoice.java"
 grep -Fq 'RUNTIME_ADMITTED=false' "$FLUID/ParakeetEntry.java"
@@ -63,14 +64,14 @@ mkdir -p "$tmp/app/src/main/res" "$tmp/app/src/main/java/ro/spark/memory/stt/lab
 cp -R "$UNIFIED/res/." "$tmp/app/src/main/res/"
 cp "$APP/stt-lab/AndroidSpeechProbe.java" "$UNIFIED/"{SpeechLabActivity,SttMetrics}.java "$FLUID/"{ParakeetCapture,BargeMonitor}.java "$tmp/app/src/main/java/ro/spark/memory/stt/lab/"
 cp "$FLUID/natural_voice.js" "$tmp/app/src/main/assets/"
-python3 - "$HERE" "$FLUID" "$UNIFIED" "$APP/stt-lab" "$tmp/app/src/main/assets/voice_unified.js" <<'PY'
+python3 - "$HERE" "$FLUID" "$ZEN" "$UNIFIED" "$APP/stt-lab" "$tmp/app/src/main/assets/voice_unified.js" <<'PY'
 import sys
 from pathlib import Path
-h,smart,u,s,out=map(Path,sys.argv[1:])
+h,smart,zen,u,s,out=map(Path,sys.argv[1:])
 parts=["(function(){\n'use strict';\n"]
 for name,p in [("HFCore",smart/"handsfree_session.cjs"),("STTPolicy",s/"stt_policy.cjs"),("UnifiedHelpers",u/"unified_helpers.cjs")]:
     parts.append("const "+name+"=(function(){const module={exports:{}};\n"+p.read_text(encoding="utf-8")+"\nreturn module.exports;})();\n")
-parts.extend([(smart/"voice_host.js").read_text(encoding="utf-8"),"\n})();\n"])
+parts.extend([(zen/"voice_host.js").read_text(encoding="utf-8"),"\n})();\n"])
 data="".join(parts).encode("utf-8")
 assert len(data)<=131072
 out.write_bytes(data)
