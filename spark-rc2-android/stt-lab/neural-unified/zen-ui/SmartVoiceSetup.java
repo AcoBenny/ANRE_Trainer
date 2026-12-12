@@ -17,13 +17,13 @@ import ro.spark.memory.neural.lab.*;
  * No recording, inference, telemetry, account or WebView network access. */
 final class SmartVoiceSetup {
     static final String LICENSE_SHA="0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f";
-    private final Activity host;private final NaturalVoice tts;private final UnifiedSpeech speech;private final Button button;
+    private final Activity host;private final NaturalVoice tts;private final UnifiedSpeech speech;private final Button button;private final java.util.function.Consumer<String> statusSink;
     // Serialize setup across Activity recreation. Old jobs cancel before new jobs can write caches.
     private static final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private boolean foreground,closed,busy,restored;private AlertDialog dialog;
     private AtomicBoolean cancel=new AtomicBoolean();
-    SmartVoiceSetup(Activity h,NaturalVoice t,UnifiedSpeech s,Button b){host=h;tts=t;speech=s;button=b;button.setOnClickListener(v->choose());}
+    SmartVoiceSetup(Activity h,NaturalVoice t,UnifiedSpeech s,Button b,java.util.function.Consumer<String> status){host=h;tts=t;speech=s;button=b;statusSink=status;button.setOnClickListener(v->choose());}
     static boolean accepted(Context c){return LICENSE_SHA.equals(c.getSharedPreferences("spark-voice-setup",0).getString("accepted-model-license",""));}
     private String license()throws Exception{
         byte[] b;try(InputStream in=host.getAssets().open("neural-notices/supertonic-original.txt");ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -39,7 +39,7 @@ final class SmartVoiceSetup {
     }
     void open(){choose();}
     boolean canOpenDiagnostic(){return foreground&&!closed&&!busy&&dialog==null;}
-    private void notice(String text){button.setText(text);if(foreground&&!closed)android.widget.Toast.makeText(host,text,android.widget.Toast.LENGTH_LONG).show();}
+    private void notice(String text){button.setText(text);statusSink.accept(text);if(foreground&&!closed)android.widget.Toast.makeText(host,text,android.widget.Toast.LENGTH_LONG).show();}
     private void choose(){
         if(closed||busy||!foreground||dialog!=null)return;
         if(!tts.canConfigure()||!speech.canConfigure()){notice("Oprește vocea și reîncearcă.");return;}
@@ -82,7 +82,7 @@ final class SmartVoiceSetup {
         AlertDialog p=new AlertDialog.Builder(host).setTitle("Configurare voce")
             .setMessage("Verificăm ce ai deja instalat…").setNegativeButton("Anulează",(d,w)->token.set(true)).create();
         p.setOnCancelListener(d->token.set(true));p.setOnDismissListener(d->{if(dialog==p)dialog=null;});dialog=p;p.show();
-        button.setText("Configurare în curs…");button.setEnabled(false);
+        button.setText("Configurare în curs…");statusSink.accept("Configurare în curs…");button.setEnabled(false);
         tts.prepareInput(ok->{if(!ok){finish(token,"Motorul vocal nu s-a eliberat.");return;}drain(token,mode,0);});
     }
     private void drain(AtomicBoolean t,DownloadNetworkPolicy.Mode mode,int count){
@@ -143,7 +143,7 @@ final class SmartVoiceSetup {
         if(closed||cancel!=t||!busy)return;
         busy=false;if(dialog!=null){dialog.dismiss();dialog=null;}
         speech.blockSetup(false);tts.blockSetup(false);speech.syncSetupInput();
-        button.setEnabled(true);button.setText(status==null?"Configurare nereușită":status);
+        button.setEnabled(true);button.setText(status==null?"Configurare nereușită":status);statusSink.accept(button.getText().toString());
         if(foreground&&!closed)android.widget.Toast.makeText(host,button.getText(),android.widget.Toast.LENGTH_LONG).show();
         restored=false;if(foreground)restoreLocal();
     }

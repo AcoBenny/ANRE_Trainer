@@ -18,7 +18,7 @@ const old=ui.settings,children=Array.from(old.children).filter(x=>x.tagName!=="S
 const setup=children.find(x=>x.textContent==="Configurează / repară vocea");
 if(!setup)return;
 setup.textContent="Configurează vocea";setup.classList.add("zen-primary");voice.appendChild(setup);
-const mirror=el("p","Verifică sau instalează vocea.","zen-voice-status");mirror.setAttribute("role","status");voice.appendChild(mirror);
+const mirror=el("p","Instalează sau verifică modelele existente.","zen-voice-status");mirror.setAttribute("role","status");voice.appendChild(mirror);
 const sound=advanced("Preferințe voce"),technical=advanced("Opțiuni tehnice");
 const typed=advanced("Scrie răspunsul");typed.d.id="zen-typed";
 for(const child of children){
@@ -29,6 +29,8 @@ for(const child of children){
  technical.stack.appendChild(child);
 }
 old.remove();ui.panel.id="zen-voice";ui.panel.appendChild(typed.d);
+const hands=Array.from(ui.panel.children).find(x=>x.tagName==="BUTTON"&&x.textContent.includes("Hands-free"));if(hands)hands.textContent="Pornește vocea";
+ui.stop.textContent="STOP";
 voice.appendChild(sound.d);voice.appendChild(technical.d);
 const appearance=section("Aspect","Alege tema confortabilă pentru tine.");
 appearance.appendChild(get("theme"));
@@ -56,7 +58,7 @@ function sync(){
  lastActive=active;
  document.body.dataset.zenPage=page;
  learn.classList.toggle("zen-intro",typeof s!=="undefined"&&!s.mission);
- if(ui.status)mirror.textContent=ui.status.textContent||"Configurează vocea dacă este necesar.";
+ 
  // Never hide a pending confirmation or STOP in the study view.
  for(const [id,b] of Object.entries(buttons)){
   if(id===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
@@ -73,10 +75,11 @@ for(const [id,label,icon] of [["study","Învățare","▤"],["progress","Progres
  const b=makeButton("",()=>show(id));b.appendChild(el("b",icon));b.appendChild(el("span",label));nav.appendChild(b);buttons[id]=b;
 }
 document.body.appendChild(nav);
+const settingsShortcut=makeButton("⚙ Setări",()=>show("settings"));settingsShortcut.id="zen-study-settings";wrap.querySelector(".header").insertBefore(settingsShortcut,tools);
 document.body.classList.add("zen");
-window.SparkZen={back:()=>{if(page!=="study"){show("study");return true;}if(document.body.classList.contains("mission-active")){window.AnreUnifiedVoice?.stop();window.AnreNaturalVoice?.cancel();const end=get("endMission");if(end&&confirm("Închei sesiunea? Progresul rămâne salvat."))end.click();return true;}return false;}};
+window.SparkZen={setupStatus:value=>{mirror.textContent=String(value).slice(0,300);},back:()=>{if(page!=="study"){show("study");return true;}if(document.body.classList.contains("mission-active")){window.AnreUnifiedVoice?.stop();window.AnreNaturalVoice?.cancel();const end=get("endMission");if(end&&confirm("Închei sesiunea? Progresul rămâne salvat."))end.click();return true;}return false;}};
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
 new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-new MutationObserver(()=>{mirror.textContent=ui.status.textContent||"Configurează vocea dacă este necesar.";}).observe(ui.status,{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{const t=ui.status.textContent;if(t==="Întrebarea s-a schimbat."||t==="Oprit"){ui.status.textContent="Voce oprită";}}).observe(ui.status,{childList:true,characterData:true,subtree:true});
 sync();
 })();

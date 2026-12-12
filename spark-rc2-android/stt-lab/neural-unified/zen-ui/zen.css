@@ -72,5 +72,10 @@ body.zen{font-family:system-ui,sans-serif;line-height:1.55;background:var(--bg);
 .zen #zen-settings details[open]>summary::before,.zen #zen-typed[open]>summary::before{content:"⌄"}
 .zen #zen-settings [role=status]{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .zen [hidden]{display:none!important}
+.zen #gradeNote:empty{display:none}
+.zen #config #dueSummary{display:none}
+.zen #zen-study-settings{display:none;font-size:13px;min-height:44px}
+.zen[data-zen-page=study].mission-active #zen-study-settings{display:block}
+.zen #zen-voice>button:first-of-type{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:650}
 @media (max-width:360px){.zen .wrap{padding-left:10px;padding-right:10px}.zen .panel{padding:12px}.zen #zen-voice>button{padding:8px 4px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.zen *{scroll-behavior:auto!important}}

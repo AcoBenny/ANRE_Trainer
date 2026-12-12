@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
         testVoice.setOnClickListener(v -> { if(unifiedSpeech!=null)unifiedSpeech.disarm(); if(naturalVoice!=null)naturalVoice.foreground(false); startActivity(new Intent(this,ro.spark.memory.stt.lab.SpeechLabActivity.class)); });
         android.widget.LinearLayout voiceRow=new android.widget.LinearLayout(this);
         android.widget.Button setupVoice=new android.widget.Button(this);setupVoice.setAllCaps(false);setupVoice.setText("Configurează vocea");
-        smartSetup=new SmartVoiceSetup(this,naturalVoice,unifiedSpeech,setupVoice);
+        smartSetup=new SmartVoiceSetup(this,naturalVoice,unifiedSpeech,setupVoice,this::publishSetupStatus);
         testVoice.setText("Diagnostic");
         // No persistent native setup/diagnostic row. Advanced actions live in the WebView settings.
         shell.addView(web,new android.widget.LinearLayout.LayoutParams(-1,0,1f));
@@ -94,6 +94,7 @@ public final class MainActivity extends Activity {
         }
         web.loadUrl(HOME);
     }
+    private void publishSetupStatus(String text){if(web!=null&&HOME.equals(web.getUrl()))web.evaluateJavascript("window.SparkZen&&window.SparkZen.setupStatus("+org.json.JSONObject.quote(text)+")",null);}
     private String zenAsset(String name)throws java.io.IOException {
         try(java.io.InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
             byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>65536)throw new java.io.IOException("UI asset bound");out.write(buf,0,n);}
