@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "scope": "Source candidate v115; browser preview, native bridges and storage mocked; no CI/APK/device execution",
+  "source_commit": "d1d40e96cb0295f13250f25ba7fdcef92a3111b1",
+  "protected_bank_git_blob": "0a1c44bee45260b385e0a0f3825dd7492f3d982c",
+  "v114_input_apk_sha256": "a647f31ee8ddd048de8a05ffecc90adacdd1681060458e2e02fc22059fd241c1",
+  "exact_overlay_blobs": {
+    "zen.js": "74bdd42a4464552fe2948663f7ca64b790234a08",
+    "zen.css": "97d28e4576c5926b80527f388e181923ea552ad0",
+    "DownloadNetworkPolicy.java": "b4c22b576e8811562f4921f35e716d5ded8abfd5",
+    "DownloadNetworkPolicyTest.java": "fe3f0d7af67eab518ee0163a590ee04f71fd58d6"
+  },
+  "observations": {
+    "java_policy": "65/65 PASS; javac --release 8",
+    "source_contract": "14/14 PASS on initial overlay; final revision browser-tested",
+    "chromium": {
+      "widths": [
+        320,
+        360,
+        393,
+        480
+      ],
+      "horizontal_overflow": "none observed on final settings view",
+      "tested": [
+        "home grade/mode visible",
+        "optional category collapsed",
+        "progress separated",
+        "settings separated",
+        "configure voice bridge dispatch (stub)",
+        "quick test start",
+        "active question and STOP visible",
+        "settings during active question",
+        "setup status event (stub)",
+        "return to exact same question",
+        "answer feedback",
+        "continue",
+        "end mission",
+        "light theme",
+        "zero captured JS errors"
+      ],
+      "storage": "in-memory fixture, not device persistence",
+      "voice": "stubbed; no recording/inference"
+    },
+    "contrast_sample_ratios": [
+      14.26,
+      7.18,
+      10.17,
+      13.82,
+      6.28,
+      6.16
+    ]
+  },
+  "holds": [
+    "Android Java/Kotlin compile and native network transport/consent lifecycle",
+    "real phone visual/touch and storage/voice regressions",
+    "signing compatibility: v114 certificate required for in-place update, private key not recovered; no destructive migration",
+    "reuse four v114 libs and exact notices before packaging; no CI authorized this turn"
+  ]
+}
