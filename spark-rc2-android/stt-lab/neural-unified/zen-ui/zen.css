@@ -160,3 +160,6 @@ body.sapphire{background:radial-gradient(ellipse at 92% 3%,rgba(var(--glass-tint
 @media(max-width:360px){.sapphire .wrap{padding:10px 10px 90px}.sapphire .brand h1{font-size:20px}.sapphire .brand p{font-size:10px}.sapphire #sapphire-pause span:last-child{display:none}.sapphire #sapphire-pause{min-width:44px;justify-content:center}.sapphire #config{padding:12px}.sapphire .sapphire-shortcuts button{font-size:11px}}
 
 .sapphire #sapphire-save-notice{margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);border-radius:10px;font-size:13px}
+
+/* Header order is invariant across viewports. */
+.sapphire .header .brand{order:0;flex:1 1 0;min-width:0}.sapphire #sapphire-pause{order:1}.sapphire #zen-study-settings{order:2}.sapphire #sapphire-mic{order:3;flex:0 0 46px}.sapphire .header .tools{order:4;flex-basis:100%}.sapphire #zen-nav{padding-bottom:calc(5px + env(safe-area-inset-bottom))}

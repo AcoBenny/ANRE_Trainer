@@ -1,0 +1,87 @@
+name: ANRE SPARK v115 Sapphire Glass
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-sapphire-once.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'ANRE SPARK v115 authorized Sapphire Glass owner test APK'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+      ZEN: spark-rc2-android/stt-lab/neural-unified/zen-ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm protected inputs and preflight
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 2dbd2026f85fed99f734397218be4da4b1a61bda
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
+          git diff --quiet HEAD^ HEAD -- spark-rc2-android/app "$LAB/voice-fluidity" "$LAB/smart-setup"
+          bash -n "$ZEN/build_zen.sh"
+          python3 -m py_compile "$ZEN/reuse_v114.py" "$ZEN/migrate_v114_models.py"
+          node --check "$ZEN/zen.js"
+          node --check "$ZEN/voice_host.js"
+          node --check "$ZEN/sapphire_browser_test.cjs"
+      - name: Recover exact v114 artifact before expiry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          QROOT="$RUNNER_TEMP/spark-v115"
+          mkdir "$QROOT"
+          echo "QROOT=$QROOT" >> "$GITHUB_ENV"
+          curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/AcoBenny/ANRE_Trainer/actions/artifacts/16614317123/zip \
+            -o "$QROOT/v114.zip"
+          python3 "$ZEN/reuse_v114.py" "$QROOT/v114.zip" "$LAB/voice-fluidity/v114_delivery_receipt.json" "$QROOT/reuse"
+          unset GH_TOKEN
+      - name: Render and qualify actual Sapphire UI in Chromium
+        run: |
+          set -euo pipefail
+          npm install --prefix "$QROOT/browser" --no-audit --no-fund --ignore-scripts --no-package-lock playwright-core@1.51.1
+          export PLAYWRIGHT_CORE="$QROOT/browser/node_modules/playwright-core"
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME_BIN"
+          "$CHROME_BIN" --version
+          node "$ZEN/sapphire_browser_test.cjs" "$QROOT/visual"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision standard Android toolchain
+        run: bash "$LAB/provision_android.sh"
+      - name: Qualify and assemble single APK with all four native libraries unchanged
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          bash "$ZEN/build_zen.sh" "$QROOT/sherpa-classes.aar" "$QROOT/reuse/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
+      - name: Store one verified v115 APK and visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-v115-sapphire-glass
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-v115-sapphire-glass.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+            ${{ env.QROOT }}/visual/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Evidence limits
+        if: always()
+        run: |
+          printf '%s\n' 'NATIVE_REBUILD=NONE; reuse verified v114 bytes' 'ISOLATED_TEST_PACKAGE; no in-place upgrade of v114' 'Physical Android voice, network binding and migration NOT_RUN; no paid resources, merge or release'

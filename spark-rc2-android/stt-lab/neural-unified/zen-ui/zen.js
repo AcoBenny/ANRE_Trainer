@@ -55,9 +55,10 @@ voice.appendChild(sound.d);voice.appendChild(technical.d);
 const appearance=section("Temă aplicație","Alege culoarea sticlei și modul de afișare.");
 const palette={sapphire:"Safir",emerald:"Smarald",ruby:"Rubin",amber:"Chihlimbar"};
 const themeGrid=el("div","","sapphire-themes");themeGrid.setAttribute("role","group");themeGrid.setAttribute("aria-label","Culoare");
-let family="sapphire";try{const v=localStorage.getItem("spark-sapphire-family");if(Object.prototype.hasOwnProperty.call(palette,v))family=v;}catch(_){}
+let family="sapphire",lastNativeTheme="";try{const v=localStorage.getItem("spark-sapphire-family");if(Object.prototype.hasOwnProperty.call(palette,v))family=v;}catch(_){}
 const themeButtons={};
-function chooseFamily(value){if(!Object.prototype.hasOwnProperty.call(palette,value))return;family=value;document.documentElement.dataset.glass=family;for(const [k,b] of Object.entries(themeButtons))b.setAttribute("aria-pressed",String(k===family));try{localStorage.setItem("spark-sapphire-family",family);}catch(_){}}
+function updateNativeTheme(){const mode=document.documentElement.dataset.theme==="light"?"light":"dark",key=mode+":"+family;if(key!==lastNativeTheme){lastNativeTheme=key;window.SparkAndroid?.zenTheme?.(mode,family);}}
+function chooseFamily(value){if(!Object.prototype.hasOwnProperty.call(palette,value))return;family=value;document.documentElement.dataset.glass=family;for(const [k,b] of Object.entries(themeButtons))b.setAttribute("aria-pressed",String(k===family));try{localStorage.setItem("spark-sapphire-family",family);}catch(_){}updateNativeTheme();}
 for(const [key,label] of Object.entries(palette)){const b=makeButton(label,()=>chooseFamily(key));b.dataset.swatch=key;themeGrid.appendChild(b);themeButtons[key]=b;}
 appearance.appendChild(themeGrid);
 const modeRow=el("div","","sapphire-mode");modeRow.setAttribute("role","group");modeRow.setAttribute("aria-label","Luminozitate");
@@ -113,7 +114,7 @@ function sync(){
  lastActive=active;
  document.body.dataset.zenPage=page;
  learn.classList.toggle("zen-intro",!s.mission);
- const end=get("endMission");if(end)end.textContent="Încheie definitiv";
+ const end=get("endMission");if(end&&end.textContent!=="Încheie definitiv")end.textContent="Încheie definitiv";
  const saveFailed=typeof storageMsg==="string"&&storageMsg.length>0&&storageMsg!=="Progres salvat local.";
  saveNotice.hidden=!saveFailed;saveNotice.textContent=saveFailed?storageMsg:"";
  const info=resumeInfo(s);
@@ -132,7 +133,7 @@ function sync(){
  }
  const color=document.documentElement.dataset.theme==="light"?"light":"dark";
  dark.setAttribute("aria-pressed",String(color==="dark"));light.setAttribute("aria-pressed",String(color==="light"));
- if(window.SparkAndroid?.zenTheme)window.SparkAndroid.zenTheme(color);
+ updateNativeTheme();
  mic.hidden=page==="settings"||page==="progress";mic.disabled=!voiceActive&&((!active&&get("start").disabled)||(active&&!!s.feedback));
  if(page==="home"&&!active&&mode.value==="learn")get("start").textContent="Începe sesiunea";
 }

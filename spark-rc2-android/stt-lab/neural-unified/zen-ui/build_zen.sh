@@ -117,12 +117,12 @@ android {
     namespace 'ro.spark.memory'
     compileSdk 35
     defaultConfig {
-        applicationId 'ro.spark.memory.rc3.voiceneural.fluidity'
+        applicationId 'ro.spark.memory.rc3.voiceneural.sapphire'
         minSdk 28
         targetSdk 35
         ndk { abiFilters 'arm64-v8a' }
         versionCode 115
-        versionName '1.0-rc3-zen-ui'
+        versionName '1.0-rc3-sapphire-glass'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }
@@ -175,12 +175,13 @@ apk="$tmp/app/build/outputs/apk/debug/app-debug.apk"
 bt="$ANDROID_HOME/build-tools/35.0.0"
 mkdir "$OUT"
 "$bt/apksigner" verify --verbose --print-certs "$apk" | tee "$OUT/signature.txt"
-# In-place update must match v114 signer. Do not silently distribute a conflicting APK.
-grep -F "Signer #1 certificate SHA-256 digest: 965d7460aa3e9c8757fa95954f69eae79bd145e875ce6d8f2f6fd8c95e2d29d8" "$OUT/signature.txt"
+# Isolated test package: no in-place replacement or uninstall of v114.
+grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$OUT/signature.txt"
+echo 'SIGNING=ISOLATED_TEST_PACKAGE; V114_UPDATE_NOT_SUPPORTED'
 "$bt/zipalign" -c -P 16 4 "$apk"
 "$bt/aapt" dump badging "$apk" | tee "$OUT/badging.txt"
 "$bt/aapt" dump permissions "$apk" | tee "$OUT/permissions.txt"
-grep -F "package: name='ro.spark.memory.rc3.voiceneural.fluidity'" "$OUT/badging.txt"
+grep -F "package: name='ro.spark.memory.rc3.voiceneural.sapphire'" "$OUT/badging.txt"
 grep -F "sdkVersion:'28'" "$OUT/badging.txt"
 grep -F "versionCode='115'" "$OUT/badging.txt"
 grep -F 'android.permission.RECORD_AUDIO' "$OUT/permissions.txt"
@@ -228,7 +229,7 @@ with zipfile.ZipFile(apk) as z:
 print('OWNER_TEST_APK_STATIC_PASS; physical inference NOT_RUN')
 PY
 test "$(stat -c %s "$apk")" -le 57671680
-cp "$apk" "$OUT/SPARK-v115-zen-ui.apk"
-(cd "$OUT" && sha256sum SPARK-v115-zen-ui.apk | tee APK-SHA256.txt)
-stat -c '%s bytes' "$OUT/SPARK-v115-zen-ui.apk" | tee "$OUT/APK-size.txt"
+cp "$apk" "$OUT/SPARK-v115-sapphire-glass.apk"
+(cd "$OUT" && sha256sum SPARK-v115-sapphire-glass.apk | tee APK-SHA256.txt)
+stat -c '%s bytes' "$OUT/SPARK-v115-sapphire-glass.apk" | tee "$OUT/APK-size.txt"
 printf '%s\n' 'OWNER_TEST_PACKAGE_PASS; PHYSICAL_NOT_RUN; NO_STABLE_RELEASE'

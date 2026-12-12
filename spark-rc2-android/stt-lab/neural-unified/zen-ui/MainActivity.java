@@ -114,9 +114,16 @@ public final class MainActivity extends Activity {
     }
     private void message(String text) { Toast.makeText(this,text,Toast.LENGTH_LONG).show(); }
     private final class ExportBridge {
-        @JavascriptInterface public void zenTheme(String theme){runOnUiThread(()->{
+        @JavascriptInterface public void zenTheme(String theme,String family){runOnUiThread(()->{
             if(web==null||!HOME.equals(web.getUrl())||(!"dark".equals(theme)&&!"light".equals(theme)))return;
-            boolean light="light".equals(theme);int color=light?Color.rgb(244,244,242):Color.rgb(21,23,26);
+            boolean light="light".equals(theme);int color;
+            switch(family==null?"":family){
+                case "emerald":color=light?0xffeef8f1:0xff061812;break;
+                case "ruby":color=light?0xfffbf0f3:0xff1b0c14;break;
+                case "amber":color=light?0xfffaf6e9:0xff19150b;break;
+                case "sapphire":color=light?0xffedf5fc:0xff061420;break;
+                default:return;
+            }
             getWindow().setStatusBarColor(color);getWindow().setNavigationBarColor(color);web.setBackgroundColor(color);
             View decor=getWindow().getDecorView();int flags=decor.getSystemUiVisibility();
             int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
