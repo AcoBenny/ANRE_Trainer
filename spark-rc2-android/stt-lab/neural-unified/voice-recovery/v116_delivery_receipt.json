@@ -1,0 +1,63 @@
+{
+  "scope": "experimental owner test; no stable release",
+  "base": "9af1ef0d42a27f794926e12c5ec5b2d7d1285587",
+  "build_commit": "0d5199d970600442c215c6409b85333b3749328e",
+  "run_id": 49001060491,
+  "job_id": 150717673585,
+  "outcome": "success",
+  "artifact": {
+    "id": 16627698367,
+    "bytes": 38675324,
+    "sha256": "cace2c68c641fc41af8e80c4a04e315e64cd57609d321e7a4da4cf81f6bc965f",
+    "expires_at": "2026-12-13T17:02:14Z"
+  },
+  "apk": {
+    "name": "SPARK-v116-voice-recovery.apk",
+    "bytes": 38668579,
+    "sha256": "8aac5bc1f160f36048de14767863ba00921ebe807740e83b117a4e5997418a5c",
+    "certificate_sha256": "9c17ef3f0f0554523b9350e59225058be52a8450605ba831571a72773f8f0b7d",
+    "application_id": "ro.spark.memory.rc3.voiceneural.sapphire.recovery",
+    "version_code": 116,
+    "min_sdk": 28,
+    "abi": "arm64-v8a"
+  },
+  "runner": {
+    "native_reuse": "4/4 PASS",
+    "notices": "42/42 PASS",
+    "recovery_contract": "18/18 PASS",
+    "session": "25/25 PASS",
+    "download_policy": "65/65 PASS",
+    "warm_engine": "25/25 PASS",
+    "model_store": "19/19 PASS",
+    "playback_gate": "26/26 PASS",
+    "smart_model_download": "30/30 PASS",
+    "runtime_classpath": "PASS",
+    "assemble": "PASS",
+    "signature": "PASS",
+    "zip_alignment": "PASS",
+    "upload": "PASS"
+  },
+  "container": {
+    "archive_and_apk_sha256": "PASS",
+    "crc_and_duplicate_checks": "PASS",
+    "native_hashes": "4/4 exact v113 PASS",
+    "notice_hashes": "42/42 PASS",
+    "bank_and_ui_assets": "5/5 byte-identical to local Chromium test inputs",
+    "migration_blob": "f1686e5d438ffedb34867c3a0acfc8db8d748eed",
+    "source_commit": "PASS"
+  },
+  "previous_browser_evidence": {
+    "ui": "63/63",
+    "voice_bridge": "9/9 mocked Android events",
+    "reused": true
+  },
+  "limits": {
+    "native_physical_inference": "NOT_RUN",
+    "usb_migration": "NOT_RUN",
+    "signing": "Separate package; do not uninstall v115; no in-place update",
+    "billing": "One public standard Ubuntu runner; no paid services invoked; actual billing not inspected",
+    "barge_in": "v114 experimental interruption removed in recovery baseline",
+    "independent_qa": "NOT_RUN"
+  },
+  "next": "Owner installs separately, transfers valid model files via optional USB migration, imports progress, tests offline STT before hands-free."
+}
