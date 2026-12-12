@@ -1,0 +1,76 @@
+/* SPARK Zen: semantic colors, no gradients. Keep all original DOM identities. */
+:root{--bg:#f4f4f2;--surface:#fff;--ink:#22262b;--muted:#59616a;--line:#d5d9de;--accent:#355b97;--soft:#e9edf4;--good:#286747;--goodbg:#e6f0e9;--bad:#963d42;--badbg:#f8e9e9;--warn:#795711;--warnbg:#f5eddb;--shadow:none;font-size:16px}
+:root[data-theme=dark]{--bg:#15171a;--surface:#1e2125;--ink:#e7e5df;--muted:#a9adb5;--line:#42474f;--accent:#a9c5ed;--soft:#2a3039;--good:#a1c9ae;--goodbg:#26382d;--bad:#e7b0b0;--badbg:#3a2a2d;--warn:#dec58f;--warnbg:#383326;--shadow:none}
+body.zen{font-family:system-ui,sans-serif;line-height:1.55;background:var(--bg);color:var(--ink)}
+.zen .wrap{max-width:680px;padding:14px 16px 98px}
+.zen .header{margin-bottom:20px;gap:8px}
+.zen .brand{gap:0}
+.zen .brand h1{font-size:21px;letter-spacing:-.02em}
+.zen .brand p{font-size:13px;font-weight:400}
+.zen #orb{display:none}
+.zen .layout,.zen.focus .layout{display:block}
+.zen .panel{border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:none}
+.zen .main,.zen .side{gap:12px}
+.zen .tools{width:100%;display:block}
+.zen button,.zen select,.zen summary{min-height:48px}
+.zen button,.zen select{border-radius:10px;background:var(--surface);border:1px solid var(--line);padding:11px 12px;color:var(--ink)}
+.zen button:disabled{opacity:.55}
+.zen button.primary,.zen #start,.zen #continue,.zen .zen-primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.zen button:focus-visible,.zen summary:focus-visible,.zen select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.zen .eyebrow{font-size:12px;color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:600}
+.zen .tag{font-weight:600;color:var(--muted);background:var(--soft);border-radius:6px}
+.zen .metric{background:transparent;border:1px solid var(--line)}
+.zen .metric b,.zen .score,.zen #missionSummary strong{color:var(--ink)}
+.zen .answer{min-height:56px;gap:12px;padding:13px;text-align:left;background:var(--surface);border:1px solid var(--line);line-height:1.48}
+.zen .answer.good{color:var(--good);background:var(--goodbg);border:2px solid var(--good)}
+.zen .answer.wrong{color:var(--bad);background:var(--badbg);border:2px solid var(--bad)}
+.zen .answer:disabled{opacity:1}
+.zen .letter{background:var(--soft);font-size:14px;font-weight:600;color:var(--ink)}
+.zen .question{font-size:clamp(19px,4.9vw,24px);font-weight:650;line-height:1.45;letter-spacing:0;margin:16px 0}
+.zen .answers{gap:10px;margin:18px 0}
+.zen .feedback,.zen .cue,.zen .recall-anchor{border-radius:10px}
+.zen .progress{height:5px;margin:12px 0}
+.zen .recall-prompt{font-size:13px}
+.zen .footer{font-size:12px;line-height:1.5}
+.zen #config #homeControls{display:none!important}
+.zen #config .filters{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0}
+.zen .zen-field{display:flex;flex-direction:column;gap:5px;color:var(--ink);font-size:14px;font-weight:600}
+.zen .zen-field select{width:100%;font-size:16px;min-width:0}
+.zen .zen-field small{font-weight:400}
+.zen #config #gradeNote{margin:0;font-size:12px}
+.zen #config #start{width:100%;min-height:52px;font-size:16px}
+.zen #config #pool{display:block;width:100%;margin:4px 0}
+.zen #config #status{min-height:0;margin:4px 0}
+.zen #config .zen-field select.hide{display:block!important}
+.zen #zen-settings{display:none}
+.zen[data-zen-page=progress] .main,.zen[data-zen-page=settings] .layout{display:none!important}
+.zen[data-zen-page=progress] .side{display:grid!important;grid-template-columns:1fr}
+.zen[data-zen-page=study] .side,.zen[data-zen-page=study] #zen-settings{display:none!important}
+.zen[data-zen-page=settings] #zen-settings{display:grid;gap:12px}
+.zen[data-zen-page=settings] .footer{display:block}
+.zen:not([data-zen-page=settings]) .footer{display:none}
+.zen:not(.mission-active) #zen-voice,.zen:not([data-zen-page=study]) #zen-voice{display:none!important}
+.zen[data-zen-page=study].mission-active #config{display:none!important}
+.zen[data-zen-page=study].mission-active #zen-nav{display:none}
+.zen[data-zen-page=study].mission-active .wrap{padding-bottom:18px}
+.zen[data-zen-page=study]:not(.mission-active) #learn.zen-intro{display:none}
+.zen #zen-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--surface);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.zen #zen-nav button{border:0;background:transparent;color:var(--muted);min-height:54px;font-size:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:5px}
+.zen #zen-nav button[aria-current=page]{background:var(--soft);color:var(--accent);font-weight:700}
+.zen #zen-nav b{font-size:19px;line-height:1.15;font-weight:600}
+.zen #zen-voice{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
+.zen #zen-voice>button{flex:1;min-width:0;min-height:48px;font-size:13px}
+.zen #zen-voice [role=status]{flex-basis:100%;font-size:13px;color:var(--muted)}
+.zen #zen-voice #zen-typed{flex-basis:100%;margin:2px 0;font-size:13px}
+.zen #zen-settings .zen-stack{display:grid;gap:10px}
+.zen #zen-settings .zen-stack>button,.zen #zen-settings select,.zen #zen-settings input:not([type=checkbox]){width:100%}
+.zen #zen-settings h2{font-size:18px;line-height:1.4;margin-bottom:4px}
+.zen #zen-settings p{font-size:13px;color:var(--muted)}
+.zen #zen-settings details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.zen #zen-settings summary,.zen #zen-typed summary{display:flex;align-items:center;gap:8px}
+.zen #zen-settings summary::before,.zen #zen-typed summary::before{content:"›";font-size:20px}
+.zen #zen-settings details[open]>summary::before,.zen #zen-typed[open]>summary::before{content:"⌄"}
+.zen #zen-settings [role=status]{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.zen [hidden]{display:none!important}
+@media (max-width:360px){.zen .wrap{padding-left:10px;padding-right:10px}.zen .panel{padding:12px}.zen #zen-voice>button{padding:8px 4px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.zen *{scroll-behavior:auto!important}}
