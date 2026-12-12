@@ -66,10 +66,12 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
             val finished=AtomicBoolean(false)
             val failed=AtomicBoolean(false)
             val drained=AtomicBoolean(false)
+            val requestedAt=SystemClock.elapsedRealtime()
             val playback=Thread {
                 var sink:PcmSink?=null
                 var hasFocus=false
                 var rate=0
+                var previousDrain=0L
                 val focusListener=AudioManager.OnAudioFocusChangeListener { change -> if(change<0)gate.stop(ticket) }
                 try {
                     while(!ticket.token().get()&&!failed.get()){
@@ -81,10 +83,16 @@ class NeuralPlaybackWorker(context: Context, private val probe: SupertonicProbe)
                             hasFocus=audio.requestAudioFocus(focusListener,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
                             if(!hasFocus||!gate.start(ticket,current,Runnable{current.play()})){failed.set(true);break}
                         }
+                        val writeAt=SystemClock.elapsedRealtime()
+                        if(previousDrain==0L)android.util.Log.d("SparkVoicePerf","firstPcmWriteMs="+(writeAt-requestedAt))
+                        else android.util.Log.d("SparkVoicePerf","interSegmentGapMs="+(writeAt-previousDrain))
                         if(chunk.sampleRate!=rate||!sink!!.writeAndDrain(chunk.samples,ticket.token())){failed.set(true);break}
+                        previousDrain=SystemClock.elapsedRealtime()
                     }
                 }catch(_:Exception){failed.set(true)}
                 finally{
+                    // A consumer exit, including an unexpected Error, cannot strand the producer on a full queue.
+                    if(!drained.get())failed.set(true)
                     try{sink?.dispose()}finally{if(hasFocus)runCatching{audio.abandonAudioFocus(focusListener)}}
                 }
             }

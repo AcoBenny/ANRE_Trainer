@@ -1,0 +1,85 @@
+name: ANRE SPARK v114 Voice Fluidity
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-voice-fluidity-once.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'ANRE SPARK v114 authorized Voice Fluidity owner test APK'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+      FLUID: spark-rc2-android/stt-lab/neural-unified/voice-fluidity
+      SMART: spark-rc2-android/stt-lab/neural-unified/smart-setup
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Confirm protected inputs and source preflight
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = b061021487969e401bea617eec5d820cc06f8e59
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
+          git diff --quiet HEAD^ HEAD -- spark-rc2-android/app "$SMART" "$LAB/ParakeetNative.cpp" "$LAB/ParakeetCapture.java" "$LAB/v112_delivery_receipt.json"
+          python3 -m py_compile "$FLUID/reuse_v113.py"
+          for script in "$FLUID/"*.sh; do bash -n "$script"; done
+          node --check "$FLUID/natural_voice.js"
+          node --check "$FLUID/voice_host.js"
+      - name: Recover exact v113 artifact before expiry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          QROOT="$RUNNER_TEMP/spark-v114"
+          mkdir "$QROOT"
+          echo "QROOT=$QROOT" >> "$GITHUB_ENV"
+          curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/AcoBenny/ANRE_Trainer/actions/artifacts/16549595602/zip \
+            -o "$QROOT/v113.zip"
+          python3 "$FLUID/reuse_v113.py" "$QROOT/v113.zip" "$SMART/v113_delivery_receipt.json" "$QROOT/reuse"
+          unset GH_TOKEN
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision standard Android toolchain
+        run: bash "$LAB/provision_android.sh"
+      - name: Compile only modified JNI against verified v113 LiteRT
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 -o "$QROOT/litert-sdk.zip" https://github.com/google-ai-edge/LiteRT/releases/download/v2.3.0/litert_cc_sdk.zip
+          bash "$FLUID/build_litert_native.sh" "$QROOT/litert-sdk.zip" "$QROOT/reuse/lite" "$QROOT/lite"
+          cmp "$QROOT/lite/libLiteRt.so" "$QROOT/reuse/lite/libLiteRt.so"
+          echo 'NATIVE_REBUILD=JNI_ONLY; other three libraries reused byte-for-byte'
+      - name: Qualify Voice Fluidity and assemble single APK
+        id: package
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          bash "$FLUID/build_voice_fluidity.sh" "$QROOT/sherpa-classes.aar" "$QROOT/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
+      - name: Store one verified v114 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-Neural-v114-voice-fluidity
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-Neural-v114-voice-fluidity.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Final evidence
+        if: always()
+        run: |
+          printf '%s\n' 'OWNER_TEST_ONLY; Android physical inference, latency and acoustic echo tests NOT_RUN' 'Numeric performance logging is instrumented; PCM enqueue and audible output are distinct.' 'No stable merge or release; no model weights uploaded.'

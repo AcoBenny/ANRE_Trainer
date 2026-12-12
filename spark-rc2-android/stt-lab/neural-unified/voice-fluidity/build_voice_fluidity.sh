@@ -74,6 +74,9 @@ PY
 node --check "$tmp/app/src/main/assets/voice_unified.js"
 node --check "$tmp/app/src/main/assets/natural_voice.js"
 node "$FLUID/voice_fluidity_test.cjs"
+node "$FLUID/voice_fluidity_ui_test.cjs"
+cp "$FLUID/handsfree_session.cjs" "$UNIFIED/handsfree_session.test.cjs" "$tmp/fixtures/"
+node "$tmp/fixtures/handsfree_session.test.cjs"
 mkdir -p "$tmp/app/src/main/java/ro/spark/memory/neural/lab"
 for f in ModelStore.java PlaybackGate.java WarmEngine.java SupertonicProbe.kt NeuralPlaybackWorker.kt NeuralEntry.kt; do
     cp "$LAB/$f" "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"
@@ -106,7 +109,7 @@ android {
     namespace 'ro.spark.memory'
     compileSdk 35
     defaultConfig {
-        applicationId 'ro.spark.memory.rc3.voiceneural.setup'
+        applicationId 'ro.spark.memory.rc3.voiceneural.fluidity'
         minSdk 28
         targetSdk 35
         ndk { abiFilters 'arm64-v8a' }
@@ -163,12 +166,13 @@ PY
 apk="$tmp/app/build/outputs/apk/debug/app-debug.apk"
 bt="$ANDROID_HOME/build-tools/35.0.0"
 mkdir "$OUT"
-"$bt/apksigner" verify --verbose "$apk"
+"$bt/apksigner" verify --verbose --print-certs "$apk"
 "$bt/zipalign" -c -P 16 4 "$apk"
 "$bt/aapt" dump badging "$apk" | tee "$OUT/badging.txt"
 "$bt/aapt" dump permissions "$apk" | tee "$OUT/permissions.txt"
-grep -F "package: name='ro.spark.memory.rc3.voiceneural.setup'" "$OUT/badging.txt"
+grep -F "package: name='ro.spark.memory.rc3.voiceneural.fluidity'" "$OUT/badging.txt"
 grep -F "sdkVersion:'28'" "$OUT/badging.txt"
+grep -F "versionCode='114'" "$OUT/badging.txt"
 grep -F 'android.permission.RECORD_AUDIO' "$OUT/permissions.txt"
 grep -F 'android.permission.INTERNET' "$OUT/permissions.txt"
 grep -F 'android.permission.ACCESS_NETWORK_STATE' "$OUT/permissions.txt"
