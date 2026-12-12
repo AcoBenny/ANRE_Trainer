@@ -1,0 +1,15 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const get=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+const {initialSession,transition}=require("./handsfree_session.cjs");
+let n=0;const check=x=>{assert.ok(x);n++};
+const start=transition({...initialSession(),foreground:true},{type:"enable",userGesture:true,experimental:true,sessionConsent:true,engine:"local-model",voiceConfirmation:true,question:"q"}).state;
+const next=transition(start,{type:"read-done",epoch:start.epoch,question:start.question,request:start.request});
+check(next.state.phase==="listening");check(next.effects.some(f=>f.kind==="listen-once"));
+const stale=transition(start,{type:"read-done",epoch:start.epoch-1,question:start.question,request:start.request});check(stale.state.phase==="reading");
+const done=transition(start,{type:"stop"}).state;check(!transition(done,{type:"read-done",epoch:start.epoch,question:start.question,request:start.request}).state.enabled);
+const j=get("voice_host.js"),s=get("UnifiedSpeech.java"),e=get("ParakeetEntry.java"),c=get("ParakeetCapture.java"),b=get("build_recovery.sh");
+new Function(j);new Function(get("natural_voice.js"));new Function(get("zen.js"));
+check(j.includes('state.request!==f.request'));check(j.includes('tts-unavailable'));check(!j.includes("bridge.watchReading"));check(j.includes('kind==="diagnostic"'));
+check(s.includes('if(diagnostic){diagnostic=false;armed=false;emit("diagnostic"'));check(s.includes('arm("parakeet",true)'));check(s.includes('host.requestPermissions'));check(e.includes('nativeTokens(String directory'));check(!e.includes('nativeFluidTokens'));check(e.includes('3L*1024*1024*1024'));check(c.includes('MIC_ERROR'));check(c.includes('INFERENCE_ERROR'));check(!c.includes('releaseWarm'));check(b.includes('9718c4e369fdaaa448e5dcae12c55aa292d243d8ac7131259c4947e365bb72c9'));
+console.log("RECOVERY_CONTRACT="+n+"/"+n+" PASS; actual reducer + source contract; no native execution");

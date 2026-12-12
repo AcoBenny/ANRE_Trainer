@@ -1,0 +1,52 @@
+{
+  "scope": "source recovery; no Android build",
+  "base": "eead9a19b44fb333f577e91ff59af81e8d7e9bb9",
+  "v113": "3e7e36ecf083a63591cac3dcb18851aec634d332",
+  "v114": "2eef0f0cceafaf29b4b89aa8f43ff59c7b207424",
+  "v115": "eead9a19b44fb333f577e91ff59af81e8d7e9bb9",
+  "device": "owner-reported Xiaomi Redmi K20 Pro, 6GB, Android 11; v113 provisional working baseline",
+  "nativeSymbols": {
+    "v113": [
+      "nativeTokens"
+    ],
+    "v114": [
+      "nativeFluidTokens",
+      "nativeReleaseWarm"
+    ],
+    "v115": [
+      "nativeFluidTokens",
+      "nativeReleaseWarm"
+    ]
+  },
+  "nativeBytes": "local inspection of three retained APKs; 3 unchanged libraries; original v113 JNI selected",
+  "sourceBlobs": {
+    "naturalVoice": "a2f9826d39a755a0d129652737e6e435a5a5afc8",
+    "voiceHost": "9086316f24de05c576fcb4779fed429fb51b4c51",
+    "zen": "2c83f97f865310ebbde149e5f36e964f5eca18e7",
+    "css": "c1706defd7e7825b9bac2732225b6ad3e44d1ba4"
+  },
+  "localChromium": {
+    "ui": "63/63 PASS",
+    "voiceBridge": "9/9 PASS",
+    "scope": "actual bank + byte-identical UI/TTS/host source, original v113 bundled reducer; mocked Android events and persistence",
+    "voiceChecks": [
+      "explicit arm",
+      "TTS unavailable still listens",
+      "armed indicator",
+      "no unconfirmed score",
+      "stop indicator",
+      "late result ignored",
+      "diagnostic displayed",
+      "diagnostic not scored",
+      "no JS errors"
+    ]
+  },
+  "sourceContract": "18/18 PASS (JS isolate; source assertions and actual reducer)",
+  "limits": [
+    "physical STT root cause unconfirmed",
+    "actual v113 engine selection unrecorded",
+    "Android compile and native inference NOT_RUN",
+    "model transfer and signing NOT_RUN",
+    "no CI, paid operation, merge or release"
+  ]
+}
