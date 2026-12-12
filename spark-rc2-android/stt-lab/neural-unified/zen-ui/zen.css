@@ -107,9 +107,9 @@ body.sapphire{background:radial-gradient(ellipse at 92% 3%,rgba(var(--glass-tint
 .sapphire #sapphire-pause{display:none;align-items:center;gap:6px;padding:6px 9px;font-size:12px}
 .sapphire #sapphire-pause svg{width:17px;height:17px}
 .sapphire #sapphire-home{display:grid;gap:12px}
-.sapphire .sapphire-grades{display:grid;grid-template-columns:1fr 1fr .85fr;gap:7px}
-.sapphire .sapphire-grades button{font-size:17px;font-weight:750;background:var(--glass-solid)}
-.sapphire .sapphire-grades button[aria-pressed=true],.sapphire #sapphire-mode button[aria-pressed=true]{background:var(--accent);color:var(--primary-ink);border-color:var(--accent)}
+.sapphire #sapphire-grades{display:grid;grid-template-columns:1fr 1fr .85fr;gap:7px}
+.sapphire #sapphire-grades button{font-size:17px;font-weight:750;background:var(--glass-solid)}
+.sapphire #sapphire-grades button[aria-pressed=true],.sapphire #sapphire-mode button[aria-pressed=true]{background:var(--accent);color:var(--primary-ink);border-color:var(--accent)}
 .sapphire #sapphire-g2{width:100%}
 .sapphire #config .filters{gap:9px;margin:10px 0}
 .sapphire #config .zen-field{gap:4px}
@@ -123,8 +123,8 @@ body.sapphire{background:radial-gradient(ellipse at 92% 3%,rgba(var(--glass-tint
 .sapphire .sapphire-resume small{font-size:12px;overflow-wrap:anywhere}
 .sapphire .sapphire-resume-progress{background:linear-gradient(to right,var(--goodbg) var(--completion),transparent var(--completion));border-bottom:1px solid var(--line);font-size:12px;color:var(--good);padding:3px 4px}
 .sapphire #sapphire-new{font-size:13px;background:transparent}
-.sapphire .sapphire-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.sapphire .sapphire-shortcuts button{min-width:0;min-height:72px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 4px;font-size:12px;line-height:1.3}
+.sapphire #sapphire-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sapphire #sapphire-shortcuts button{min-width:0;min-height:72px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:8px 4px;font-size:12px;line-height:1.3}
 .sapphire .sapphire-errors .sapphire-icon{color:var(--bad)}
 .sapphire .sapphire-quick .sapphire-icon{color:var(--warn)}
 .sapphire .sapphire-progress .sapphire-icon{color:var(--good)}
@@ -157,7 +157,7 @@ body.sapphire{background:radial-gradient(ellipse at 92% 3%,rgba(var(--glass-tint
 .sapphire #learn .answer.good{border-color:var(--good);background:var(--goodbg);color:var(--good)}
 .sapphire #learn .answer.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
 .sapphire #endMission{font-size:12px;color:var(--muted)}
-@media(max-width:360px){.sapphire .wrap{padding:10px 10px 90px}.sapphire .brand h1{font-size:20px}.sapphire .brand p{font-size:10px}.sapphire #sapphire-pause span:last-child{display:none}.sapphire #sapphire-pause{min-width:44px;justify-content:center}.sapphire #config{padding:12px}.sapphire .sapphire-shortcuts button{font-size:11px}}
+@media(max-width:360px){.sapphire .wrap{padding:10px 10px 90px}.sapphire .brand h1{font-size:20px}.sapphire .brand p{font-size:10px}.sapphire #sapphire-pause span:last-child{display:none}.sapphire #sapphire-pause{min-width:44px;justify-content:center}.sapphire #config{padding:12px}.sapphire #sapphire-shortcuts button{font-size:11px}}
 
 .sapphire #sapphire-save-notice{margin:0 0 12px;padding:10px 12px;border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);border-radius:10px;font-size:13px}
 

@@ -41,6 +41,9 @@ let n=0;function check(v,label){assert.ok(v,label);n++;}
   check(await visible("#sapphire-g2"),"G2 specialization");
   await page.locator("#sapphire-g2").selectOption("IIA");check(await page.locator("#grade").inputValue()==="IIA","G2 A selection");
   await page.locator("#sapphire-grades button").filter({hasText:/^G1$/}).click();check(await page.locator("#grade").inputValue()==="I","G1 selection");
+  check(await page.locator("#sapphire-grades button[aria-pressed=true]").count()===1,"one selected grade");
+  check(await page.evaluate(()=>{const selected=document.querySelector("#sapphire-grades button[aria-pressed=true]"),other=document.querySelector("#sapphire-grades button[aria-pressed=false]");return getComputedStyle(selected).backgroundColor!==getComputedStyle(other).backgroundColor;}),"selected grade visibly distinguished");
+  check(await page.evaluate(()=>["#sapphire-grades","#sapphire-shortcuts"].every(id=>getComputedStyle(document.querySelector(id)).display==="grid")),"grade and shortcut grids");
   for(const color of colors){
    for(const dark of [true,false]){
     await nav("Setări");await page.locator('#sapphire-themes [data-swatch="'+color+'"]').click();
@@ -58,6 +61,7 @@ let n=0;function check(v,label){assert.ok(v,label);n++;}
     check(await noOverflow(),"settings overflow");
     await shot(color+"-"+(dark?"dark":"light")+"-settings");
     await nav("Acasă");check(await noOverflow(),"home overflow");check(await visible("#category"),"subjects visible in theme");
+    check(await page.evaluate(()=>{const rows=Array.from(document.querySelectorAll("#sapphire-shortcuts button")).map(b=>b.getBoundingClientRect());return rows.length===3&&rows.every(r=>Math.abs(r.top-rows[0].top)<1&&r.width>0);}),"three shortcuts aligned "+color+" "+dark);
     await shot(color+"-"+(dark?"dark":"light")+"-home");
    }
   }
