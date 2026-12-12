@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "scope": "Experimental owner-test delivery; no stable release or independent physical certification",
+  "run_id": 48968647604,
+  "job_id": 150614151408,
+  "build_commit": "2eef0f0cceafaf29b4b89aa8f43ff59c7b207424",
+  "outcome": "success",
+  "artifact": {
+    "id": 16614317123,
+    "name": "SPARK-Neural-v114-voice-fluidity",
+    "url": "https://github.com/AcoBenny/ANRE_Trainer/actions/runs/48968647604/artifacts/16614317123",
+    "bytes": 38686905,
+    "sha256": "d1400f4b8cb8204736d66956fc5eda1b6bae7a577ad94b585070cc3b703378ef",
+    "expires_at": "2026-12-13T11:28:50Z"
+  },
+  "apk": {
+    "name": "SPARK-Neural-v114-voice-fluidity.apk",
+    "bytes": 38686496,
+    "sha256": "a647f31ee8ddd048de8a05ffecc90adacdd1681060458e2e02fc22059fd241c1",
+    "version_code": 114,
+    "application_id": "ro.spark.memory.rc3.voiceneural.fluidity",
+    "abi": "arm64-v8a",
+    "min_sdk": 28,
+    "target_sdk": 35,
+    "signature_v2": "PASS runner",
+    "certificate_sha256": "965d7460aa3e9c8757fa95954f69eae79bd145e875ce6d8f2f6fd8c95e2d29d8",
+    "zip_16k": "PASS runner"
+  },
+  "runner": {
+    "native_rebuild": "JNI_ONLY",
+    "reuse_v113_inputs": "4/4 native and 42/42 notice identities PASS",
+    "voice_fluidity": "19/19 PASS",
+    "dom_simulated": "6/6 PASS",
+    "unified_session": "25/25 PASS",
+    "warm_engine": "25/25 PASS",
+    "model_store": "19/19 PASS",
+    "playback_gate": "26/26 PASS",
+    "smart_model_download": "30/30 PASS",
+    "narration_segments": "8/8 PASS",
+    "total_assertions": 158,
+    "runtime_classpath": "R4 exact PASS",
+    "assemble": "PASS",
+    "upload": "PASS"
+  },
+  "container_verification": {
+    "zip_and_apk_sha256": "PASS",
+    "crc_and_duplicate_entries": "PASS",
+    "notices": "42/42 PASS",
+    "protected_bank_blob": "PASS",
+    "source_commit": "PASS",
+    "model_weights": "NOT_BUNDLED",
+    "native_sha256": {
+      "libLiteRt.so": "e5b7e3413a8b428b1a1b669f368cf613058868bc7b63e10d0b9c2e6ba55c97d8",
+      "libonnxruntime.so": "b0e5854593c017f4539cf19f4764bf3f8853ab8c6099d12ab118b3c023d57bb7",
+      "libsherpa-onnx-jni.so": "21b8c4ee9d63165f0e2f3727f12b4bb04b4d90c5bc35be697164b8ead6e6d73a",
+      "libspark_parakeet.so": "69e1ecaecdcab88800a8079abeeb099c9df9931553657947226aebc12fdbaff3"
+    }
+  },
+  "limits": {
+    "physical_ui": "NOT_RUN",
+    "audible_latency": "NOT_RUN",
+    "acoustic_echo_barge_in": "NOT_RUN",
+    "native_inference_and_memory": "NOT_RUN",
+    "independent_security_legal_certification": "NOT_RUN",
+    "billing": "No paid operation requested; actual billing not independently verified",
+    "migration": "Separate app ID, v113 remains installed; model and learning data not automatically shared."
+  },
+  "next": "Physical owner test: Configure voice if needed, Hands-free, read/interrupt/repeat/STOP, confirm command, compare question and answer delays to v113, offline restart. Barge detector discards overlapping speech; repeat command after listening state. No new CI, merge or release without authorization."
+}
