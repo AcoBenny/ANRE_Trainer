@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "scope": "Experimental owner-test, no stable promotion or independent physical qualification",
+  "run_id": 48990494206,
+  "job_id": 150683653937,
+  "build_commit": "341d1ce57d05e686d5b2f4bc1d9d3958faa4defc",
+  "outcome": "success",
+  "artifact": {
+    "id": 16623348672,
+    "url": "https://github.com/AcoBenny/ANRE_Trainer/actions/runs/48990494206/artifacts/16623348672",
+    "bytes": 41017362,
+    "sha256": "39ff9eccd31744536a05edb60a5472cf0b5b3e29c468f5fe8d463e67fb45eb20",
+    "expires_at": "2026-12-13T15:19:20Z"
+  },
+  "apk": {
+    "name": "SPARK-v115-sapphire-glass.apk",
+    "bytes": 38713511,
+    "sha256": "122e33538baa41c5f67946894beda8437feae3704d4aa69b243bb4a101bad204",
+    "certificate_sha256": "3c7d3d7e273bc7f1e7644b9e716de285482ddc46d9e98f40aa00fc7ebc6d78de",
+    "application_id": "ro.spark.memory.rc3.voiceneural.sapphire",
+    "version_code": 115,
+    "abi": "arm64-v8a",
+    "min_sdk": 28,
+    "target_sdk": 35
+  },
+  "runner": {
+    "browser": "85/85 PASS",
+    "voice_fluidity": "19/19 PASS",
+    "dom_simulated": "6/6 PASS",
+    "sapphire_contract": "27/27 PASS",
+    "sapphire_resume": "15/15 PASS",
+    "unified_session": "25/25 PASS",
+    "download_policy": "65/65 PASS",
+    "warm_engine": "25/25 PASS",
+    "model_store": "19/19 PASS",
+    "playback_gate": "26/26 PASS",
+    "smart_model_download": "30/30 PASS",
+    "narration_segments": "8/8 PASS",
+    "total_assertions": 350,
+    "build_and_upload": "PASS",
+    "native_rebuild": "NONE"
+  },
+  "container": {
+    "zip_apk_sha256": "PASS",
+    "crc_and_duplicate_entries": "PASS",
+    "bank_git_blob": "0a1c44bee45260b385e0a0f3825dd7492f3d982c",
+    "notice_hashes": "42/42 PASS",
+    "native_hashes": "4/4 exact v114 PASS",
+    "source_commit": "PASS",
+    "screenshots": 17,
+    "review": "R2 home montage visually confirms selected grade and aligned shortcuts for all eight palettes; settings and study screenshots recovered"
+  },
+  "limits": {
+    "physical_voice": "NOT_RUN",
+    "actual_mobile_network": "NOT_RUN",
+    "usb_migration": "NOT_RUN",
+    "independent_qa": "NOT_RUN",
+    "signing": "Separate package; do not uninstall v114. R1 signer differs from R2; deliver only R2.",
+    "billing": "Public Ubuntu standard runner; actual billing not independently verified"
+  },
+  "history": {
+    "r1_run": 48989854882,
+    "r1_result": "PASS; two visual CSS selector defects found in captured home UI",
+    "r2_fix": "Only ID selectors and rendered layout assertions changed"
+  },
+  "next": "Owner installs R2 beside v114, exports/imports progress if needed, configures models or uses optional local migration, checks physical voice and UI. No stable merge/release."
+}
