@@ -50,7 +50,7 @@ let n=0;function check(v,label){assert.ok(v,label);n++;}
     const ratios=await page.evaluate(()=>{
      const style=getComputedStyle(document.documentElement);
      const val=n=>style.getPropertyValue(n).trim();
-     const lum=c=>{const a=c.replace("#","").match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722};
+     const lum=c=>{let hex=c.replace("#","");if(/^[0-9a-f]{3}$/i.test(hex))hex=hex.split("").map(x=>x+x).join("");if(!/^[0-9a-f]{6}$/i.test(hex))throw Error("Unexpected CSS color "+c);const a=hex.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return a[0]*.2126+a[1]*.7152+a[2]*.0722};
      const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
      return [ratio(val("--ink"),val("--bg")),ratio(val("--muted"),val("--surface")),ratio(val("--primary-ink"),val("--accent"))];
     });
