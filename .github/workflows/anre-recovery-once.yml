@@ -1,0 +1,84 @@
+name: ANRE SPARK v116 Voice Recovery
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-recovery-once.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'ANRE SPARK v116 authorized single Ubuntu voice recovery build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+      REC: spark-rc2-android/stt-lab/neural-unified/voice-recovery
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Recover exact v113 artifact before expiry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 9af1ef0d42a27f794926e12c5ec5b2d7d1285587
+          QROOT="$RUNNER_TEMP/spark-v116"
+          mkdir "$QROOT"
+          echo "QROOT=$QROOT" >> "$GITHUB_ENV"
+          curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/AcoBenny/ANRE_Trainer/actions/artifacts/16549595602/zip \
+            -o "$QROOT/v113.zip"
+          unset GH_TOKEN
+          python3 "$REC/reuse_v113.py" "$QROOT/v113.zip" "$LAB/smart-setup/v113_delivery_receipt.json" "$QROOT/reuse"
+      - name: Confirm exact source and previous local integration evidence
+        run: |
+          set -euo pipefail
+          git diff --quiet HEAD^ HEAD -- spark-rc2-android/app "$LAB"
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
+          test "$(git hash-object "$REC/zen.js")" = 2c83f97f865310ebbde149e5f36e964f5eca18e7
+          test "$(git hash-object "$REC/zen.css")" = c1706defd7e7825b9bac2732225b6ad3e44d1ba4
+          test "$(git hash-object "$REC/natural_voice.js")" = a2f9826d39a755a0d129652737e6e435a5a5afc8
+          test "$(git hash-object "$REC/voice_host.js")" = 9086316f24de05c576fcb4779fed429fb51b4c51
+          test "$(git hash-object "$REC/handsfree_session.cjs")" = 06c4f9be44fdf1c332ae3aee1ed8ac563e120082
+          bash -n "$REC/build_recovery.sh"
+          python3 -m py_compile "$REC/reuse_v113.py" "$REC/migrate_v115_models.py"
+          node --check "$REC/zen.js"
+          node --check "$REC/voice_host.js"
+          node --check "$REC/natural_voice.js"
+          echo 'LOCAL_BROWSER_EVIDENCE_REUSED=63_UI+9_MOCKED_BRIDGE; exact asset bytes; not new runner browser tests'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision standard Android toolchain
+        run: bash "$LAB/provision_android.sh"
+      - name: Assemble and qualify one APK using exact v113 native bytes
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          bash "$REC/build_recovery.sh" "$QROOT/sherpa-classes.aar" "$QROOT/reuse/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
+      - name: Deliver one verified APK and optional USB migration script
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-v116-voice-recovery
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-v116-voice-recovery.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+            spark-rc2-android/stt-lab/neural-unified/voice-recovery/migrate_v115_models.py
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Evidence limits
+        if: always()
+        run: |
+          printf '%s\n' 'NATIVE_REBUILD=NONE; exact v113 inputs required' 'PHYSICAL_STT=NOT_RUN; USB_MIGRATION=NOT_RUN; no paid resources, merge or release'
