@@ -1,0 +1,17 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const html=fs.readFileSync(process.argv[2],"utf8"),zen=fs.readFileSync(path.join(__dirname,"zen.js"),"utf8");
+const ba=html.indexOf('<script id="bank"'),be=html.indexOf("</script>",ba),bank=html.slice(html.indexOf(">",ba)+1,be);
+const body=html.slice(html.indexOf("<script>",be)+8,html.indexOf("</script>",be+9));const core=body.slice(0,body.indexOf("function setFilters()"));
+const start=zen.indexOf("function resumeInfo(state)"),end=zen.indexOf("const title=",start);const resume=new Function(zen.slice(start,end)+";return resumeInfo")();
+const storage=new Map(),localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},document={getElementById:id=>{if(id!=="bank")throw Error("unexpected DOM");return {textContent:bank}}};
+const load=()=>new Function("document","localStorage",core+"\nreturn {s,save,begin,next,answer,advance,valid,BANK,BY,selectedIds};")(document,localStorage);
+let a=load(),n=0;const check=(v,label)=>{assert.ok(v,label);n++};
+check(a.BANK.length===582,"bank count");
+check(a.begin(a.s,{grade:"I",category:"all",mode:"quick"}),"start quick");a.next(a.s);a.save();
+const q1=JSON.stringify(a.s.current),m1=JSON.stringify(a.s.mission),events1=JSON.stringify(a.s.events);
+let b=load();check(b.valid(b.s),"valid on restore");check(JSON.stringify(b.s.current)===q1,"same question/order/hint");check(JSON.stringify(b.s.mission)===m1,"same mission/queue");check(JSON.stringify(b.s.events)===events1,"same events");check(resume(b.s).question===1,"resume position");
+const correct=b.BY.get(b.s.current.id).Raspuns;b.answer(b.s,correct);b.save();
+const snapshot=JSON.stringify(b.s);let c=load();check(JSON.stringify(c.s)===snapshot,"feedback restored");check(c.s.feedback.correct&&c.s.seq===1,"score once");check(resume(c.s).answered&&resume(c.s).question===1,"answered question position");check(c.answer(c.s,correct)===null,"duplicate score rejected");c.advance(c.s);c.save();let d=load();check(d.s.seq===1&&d.s.mission.done===1,"advance no duplicate score");check(resume(d.s).question===2,"next resume position");check(d.s.current.id!==JSON.parse(q1).id,"quick no repeated question");
+check(!d.begin(d.s,{grade:"II",category:"all",mode:"learn"}),"active mission can't overwrite");
+console.log("SAPPHIRE_RESUME="+n+"/"+n+" PASS; original bank and state logic, mocked localStorage");

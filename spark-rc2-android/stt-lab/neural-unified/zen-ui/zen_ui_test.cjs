@@ -13,4 +13,5 @@ check(source.includes('["home","Acasă","home"]'));check(source.includes('["stud
 check(source.includes('g2.value=grade.value'));check(source.includes('grade.value=v;grade.dispatchEvent'));check(source.includes('mode.dispatchEvent(new Event("change"))'));
 check(source.includes('back:()=>{if(page!=="home"){show("home");return true;}'));check(source.includes('Închei sesiunea salvată'));check(source.includes('window.AnreUnifiedVoice?.startHandsFree()'));check(host.includes('startHandsFree:()=>'));
 check(source.includes('if(hands)hands.hidden=true'));check(source.includes('voiceState:value=>'));check(css.includes('[data-glass=emerald][data-theme=dark]'));check(css.includes('[data-glass=ruby][data-theme=dark]'));check(css.includes('[data-glass=amber][data-theme=dark]'));check(css.includes('#sapphire-mic[aria-pressed=true]'));check(css.includes('.sapphire[data-zen-page=home].mission-active #config{display:none!important}'));
+check(source.includes("saveNotice.hidden=!saveFailed"));check(source.includes("răspuns în memorie"));
 console.log("SAPPHIRE_CONTRACT="+n+"/"+n+" PASS; source and pure state projection, no browser or native execution");

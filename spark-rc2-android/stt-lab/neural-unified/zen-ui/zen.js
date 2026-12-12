@@ -87,6 +87,7 @@ if(get("gradeNote"))filters.appendChild(get("gradeNote"));
 const configTitle=config.querySelector(".eyebrow");if(configTitle)configTitle.textContent="Alege pregătirea";
 const configTag=config.querySelector(".tag");if(configTag)configTag.textContent="Offline";
 const home=el("section","","sapphire-home");
+const saveNotice=el("p","","sapphire-save-notice");saveNotice.setAttribute("role","status");wrap.querySelector(".header").after(saveNotice);
 const resume=makeButton("",()=>show("study"));resume.id="sapphire-resume";resume.className="panel sapphire-resume";resume.appendChild(icon("repeat"));
 const resumeText=el("span");const resumeTitle=el("strong","Continuă sesiunea"),resumeDetail=el("small"),resumeProgress=el("span");resumeProgress.className="sapphire-resume-progress";resumeText.appendChild(resumeTitle);resumeText.appendChild(resumeDetail);resumeText.appendChild(resumeProgress);resume.appendChild(resumeText);home.appendChild(resume);
 const newSession=makeButton("Sesiune nouă",()=>{if(s.current&&confirm("Închei sesiunea salvată pentru a începe alta? Răspunsurile rămân în progres.")){get("endMission")?.click();show("home");}});newSession.id="sapphire-new";home.appendChild(newSession);
@@ -113,11 +114,13 @@ function sync(){
  document.body.dataset.zenPage=page;
  learn.classList.toggle("zen-intro",!s.mission);
  const end=get("endMission");if(end)end.textContent="Încheie definitiv";
+ const saveFailed=typeof storageMsg==="string"&&storageMsg.length>0&&storageMsg!=="Progres salvat local.";
+ saveNotice.hidden=!saveFailed;saveNotice.textContent=saveFailed?storageMsg:"";
  const info=resumeInfo(s);
  resume.hidden=!info;newSession.hidden=!info;
  if(info){
   const g={I:"G1",II:"G2",IIA:"G2 A",IIB:"G2 B",all:"Toate gradele"}[info.grade];
-  resumeDetail.textContent=g+" · "+(info.category==="all"?"Toate subiectele":info.category)+" · Întrebarea "+info.question+(info.limit===null?"":"/"+info.limit)+(info.answered?" · răspuns salvat":"");
+  resumeDetail.textContent=g+" · "+(info.category==="all"?"Toate subiectele":info.category)+" · Întrebarea "+info.question+(info.limit===null?"":"/"+info.limit)+(info.answered?(saveFailed?" · răspuns în memorie":" · răspuns salvat"):"");
   resumeProgress.textContent=info.percent===null?info.done+" răspunsuri în sesiune":info.percent+"% parcurs";
   resumeProgress.style.setProperty("--completion",(info.percent??0)+"%");
  }
