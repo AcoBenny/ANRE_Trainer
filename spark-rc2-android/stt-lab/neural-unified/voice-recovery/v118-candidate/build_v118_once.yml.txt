@@ -79,6 +79,9 @@ jobs:
           assert hashlib.sha256("".join(parts).encode("utf-8")).hexdigest()=="817d7cc6d9eeedf67e201a10956619c2efc07868fc1dacde591d9777cf65e4ce"
           print("BROWSER_TESTED_UI_BYTES_EXACT=PASS")
           PY
+          node "$REC/v118-candidate/prepare_library.cjs" "$PWD"
+          bash -n "$REC/build_v118.sh"
+          python3 -m py_compile "$REC/v118-candidate/seed_spark_library.py"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -97,6 +100,9 @@ jobs:
       - name: Assemble exactly one standalone owner-test APK
         run: |
           set -euo pipefail
+          mkdir "$QROOT/library-fixtures"
+          javac --release 8 -d "$QROOT/library-fixtures" "$REC/v118-candidate/"{PersistentModelFiles,PersistentModelFilesTest}.java
+          java -cp "$QROOT/library-fixtures" ro.spark.memory.neural.lab.PersistentModelFilesTest
           bash "$REC/build_v118.sh" "$QROOT/sherpa-classes.aar" "$QROOT/reuse/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
       - name: Deliver owner-test APK and optional migration script
         uses: actions/upload-artifact@v4
@@ -106,6 +112,7 @@ jobs:
             ${{ env.QROOT }}/owner-test/SPARK-v118-adaptive-voice.apk
             ${{ env.QROOT }}/owner-test/APK-SHA256.txt
             spark-rc2-android/stt-lab/neural-unified/voice-recovery/migrate_to_v118.py
+            spark-rc2-android/stt-lab/neural-unified/voice-recovery/v118-candidate/seed_spark_library.py
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
