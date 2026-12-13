@@ -1,0 +1,27 @@
+PASS fresh license
+PASS no next dialog before dismiss callback
+PASS license to model menu
+PASS stale dismiss leaves new dialog
+PASS menu to network consent
+PASS network approval starts progress
+PASS no model scan or network before TTS quiesce
+PASS only missing STT requests network
+PASS visible progress reaches settings
+PASS finish releases setup interlock and restores
+PASS offline incomplete retains TTS and never downloads
+PASS library import reuses both packs without network
+PASS cancel request visible while waiting
+PASS cancel before TTS release starts no work
+PASS background invalidates pending network transition
+PASS TTS release failure is explicit
+PASS network rejection names failure stage
+PASS neutral license handoff works
+PASS license cancel does not start work
+PASS folder picker only after menu dismiss
+PASS persisted folder visible
+PASS connected menu reflects offline sync
+PASS disconnect preserves data and reports
+PASS busy guard reports rather than silently dropping
+PASS STT drain gate prevents worker
+PASS after STT drain work runs
+SETUP_HOST=26/26 PASS (MOCKED ANDROID/STORAGE/NETWORK/VOICE)
