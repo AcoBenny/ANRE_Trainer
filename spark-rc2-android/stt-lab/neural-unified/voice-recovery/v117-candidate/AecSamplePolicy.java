@@ -9,7 +9,7 @@ public final class AecSamplePolicy {
     private long last=-1,settle=-1;
     public Action sample(long ms,double rms,int samples,int speaker){
         if(stage>=3)return Action.NONE;
-        if(ms<0||!Double.isFinite(rms)||rms<0||rms>32768||samples!=320)return fail();
+        if(ms<0||speaker< -1||!Double.isFinite(rms)||rms<0||rms>32768||samples!=320)return fail();
         if(last>=0&&ms<=last)return Action.NONE;
         long gap=last<0?20:ms-last;last=ms;
         if(gap>45||gap<10){run=0;if(stage==0||stage==1){count=0;}}
@@ -19,7 +19,7 @@ public final class AecSamplePolicy {
             if(++count>=30){if(noise<=0||noise>1500)return fail();stage=1;count=0;return Action.PLAY;}
             return Action.NONE;
         }
-        if(speaker<0){run=0;return Action.NONE;}
+        if(speaker<0){run=0;if(stage==1&&output>=0){count=0;settle=ms+300;}return Action.NONE;}
         if(output<0){output=speaker;settle=ms+300;}
         if(speaker!=output)return fail();
         if(ms<settle)return Action.NONE;
@@ -60,6 +60,7 @@ public final class AecSamplePolicy {
         p=new AecSamplePolicy();for(int i=0;i<30;i++)check(p.sample(i*20,0,320,-1)==(i==29?Action.FAIL:Action.NONE));n++;
         p=new AecSamplePolicy();for(int i=0;i<30;i++)check(p.sample(i*20,2000,320,-1)==(i==29?Action.FAIL:Action.NONE));n++;
         p=new AecSamplePolicy();check(p.sample(0,100,320,7)==Action.FAIL);n++;
+        p=prepare();check(p.sample(1900,1200,320,-2)==Action.FAIL);n++;
         System.out.println("AEC_SAMPLE_POLICY="+n+"/"+n+" PASS");
     }
 }
