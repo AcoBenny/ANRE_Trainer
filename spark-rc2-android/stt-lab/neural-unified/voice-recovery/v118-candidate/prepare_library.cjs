@@ -70,13 +70,13 @@ function transform(f){
  r(a,'private void run(AtomicBoolean t,DownloadNetworkPolicy.Mode mode){','private void run(AtomicBoolean t,DownloadNetworkPolicy.Mode mode,Uri selected){');
  r(a,'Connection connection=new Connection(t,mode);long totalBytes=SmartModelDownload.totalBytes(),done=0;',`Connection connection=new Connection(t,mode);long totalBytes=SmartModelDownload.totalBytes(),done=0;
             ModelLibrary library=selected==null?null:new ModelLibrary(host,selected);
-            long missing=0;
+            long missingBytes=0;
             // Sync all packs before any network access. Existing private files and verified cache win.
             for(SmartModelDownload.Pack pack:SmartModelDownload.packs()){
                 update(t,"Verificare bibliotecă · "+pack.id());
-                missing+=ModelLibrary.sync(files,pack,library,t::get);
+                missingBytes+=ModelLibrary.sync(files,pack,library,t::get);
             }
-            update(t,"Lipsesc "+missing+" bytes; restul se reutilizează.");
+            update(t,"Lipsesc "+missingBytes+" bytes; restul se reutilizează.");
             boolean incomplete=false;`);
  r(a,'final long previous=done;',`final long localMissing=ModelLibrary.sync(files,pack,null,t::get);
                 if(mode==null&&localMissing>0){incomplete=true;continue;}
@@ -86,7 +86,7 @@ function transform(f){
  r(a,'store.repair(source,t::get);store.verified(t::get);done+=pack.bytes();','store.repair(source,t::get);store.verified(t::get);if(library!=null)ModelLibrary.sync(files,pack,library,t::get);done+=pack.bytes();');
  r(a,'try{source.cleanup();}catch(IOException ignored){}\n            }\n        }catch(Exception e)',`try{source.cleanup();}catch(IOException ignored){}
             }
-            result=incomplete?"Bibliotecă parțială · lipsesc "+missing+" bytes. Descarcă numai fișierele lipsă.":library==null?"Modele verificate local. Conectează Documents/SPARK pentru backup.":"Modele verificate · biblioteca Documents/SPARK sincronizată.";
+            result=incomplete?"Bibliotecă parțială · lipsesc "+missingBytes+" bytes. Descarcă numai fișierele lipsă.":library==null?"Modele verificate local. Conectează Documents/SPARK pentru backup.":"Modele verificate · biblioteca Documents/SPARK sincronizată.";
         }catch(Exception e)`);
  r(m,'super.onActivityResult(requestCode,resultCode,data);','super.onActivityResult(requestCode,resultCode,data);\n        if(smartSetup!=null&&smartSetup.libraryResult(requestCode,resultCode,data))return;');
  r(b,'cp "$REC/v118-candidate/VoiceMemoryPolicy.java" "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"','cp "$REC/v118-candidate/"{VoiceMemoryPolicy,PersistentModelFiles,ModelLibrary}.java "$tmp/app/src/main/java/ro/spark/memory/neural/lab/"');
