@@ -19,7 +19,9 @@ function extend(f){
             public int volume(){return tts.mediaVolume();}
             public void status(String message){emit("status","",message);}
         });
-        tts.setFocusLossListener(()->{if(barge.busy()||calibration.busy())disarm();});`);
+        tts.setFocusLossListener(()->{if(barge.busy()||calibration.busy()){calibration.invalidate();disarm();}});`);
+ rep(j,"if(!value)disarm();}","if(!value){calibration.invalidate();disarm();}}");
+ rep(j,"if(b)disarm();}","if(b){calibration.invalidate();disarm();}}");
  rep(j,"return inputPreparing||parakeet.isBusy()||barge.busy();","return inputPreparing||parakeet.isBusy()||barge.busy()||calibration.busy();");
  rep(j,'barge.cancelAll();probe.cancel();parakeet.cancel();syncInput();emit("disarmed","","");','calibration.cancel();barge.cancelAll();probe.cancel();parakeet.cancel();syncInput();emit("disarmed","","");');
  rep(j,"closed=true;barge.close();probe.close();","closed=true;calibration.close();barge.close();probe.close();");
