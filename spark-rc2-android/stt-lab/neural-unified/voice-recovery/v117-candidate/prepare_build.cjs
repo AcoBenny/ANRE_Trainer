@@ -4,12 +4,12 @@ const buildPin="8e117b5fb82fff05c127b049bbd4df8f397e4e7d";
 const migrationPin="f1686e5d438ffedb34867c3a0acfc8db8d748eed";
 function buildTransform(s){
  function rep(a,b){if(s.split(a).length!==2)throw Error("build anchor: "+a);s=s.replace(a,b);}
- rep('cp "$REC/"{NaturalVoice,UnifiedSpeech}.java "$tmp/app/src/main/java/ro/spark/memory/"','cp "$REC/"{NaturalVoice,UnifiedSpeech,BargePort}.java "$tmp/app/src/main/java/ro/spark/memory/"\nmkdir -p "$tmp/app/src/main/java/ro/spark/memory/experimental"\ncp "$REC/v117-candidate/ExperimentalAecMonitor.java" "$tmp/app/src/main/java/ro/spark/memory/experimental/"');
+ rep('cp "$REC/"{NaturalVoice,UnifiedSpeech}.java "$tmp/app/src/main/java/ro/spark/memory/"','cp "$REC/"{NaturalVoice,UnifiedSpeech,BargePort}.java "$tmp/app/src/main/java/ro/spark/memory/"\nmkdir -p "$tmp/app/src/main/java/ro/spark/memory/experimental"\ncp "$REC/v117-candidate/"{ExperimentalAecMonitor,AecSamplePolicy}.java "$tmp/app/src/main/java/ro/spark/memory/experimental/"\ncp "$REC/v117-candidate/AecCalibration.java" "$tmp/app/src/main/java/ro/spark/memory/"');
  rep('parts.extend([(zen/"voice_host.js").read_text(encoding="utf-8"),"\\n})();\\n"])',`for name,file in [("BargeGate","barge_gate.cjs"),("ReadIntegration","read_integration.cjs")]:
     p=smart/"v117-candidate"/file
     parts.append("const "+name+"=(function(){const module={exports:{}},require={main:null};\\n"+p.read_text(encoding="utf-8")+"\\nreturn module.exports;})();\\n")
 parts.extend([(zen/"voice_host.js").read_text(encoding="utf-8"),"\\n})();\\n"])`);
- rep('node "$REC/recovery_test.cjs"','node "$REC/recovery_test.cjs"\nnode "$REC/v117-candidate/read_integration.cjs"');
+ rep('node "$REC/recovery_test.cjs"','node "$REC/recovery_test.cjs"\nnode "$REC/v117-candidate/read_integration.cjs"\njavac --release 8 -d "$tmp/fixtures" "$REC/v117-candidate/AecSamplePolicy.java"\njava -cp "$tmp/fixtures" ro.spark.memory.experimental.AecSamplePolicy');
  if(s.split("ro.spark.memory.rc3.voiceneural.sapphire.recovery").length!==3)throw Error("package anchor count");
  s=s.replaceAll("ro.spark.memory.rc3.voiceneural.sapphire.recovery","ro.spark.memory.rc3.voiceneural.sapphire.v117");
  rep("versionCode 116","versionCode 117");rep("versionName '1.0-rc3-voice-recovery'","versionName '1.0-rc3-natural-handsfree-v117'");rep("versionCode='116'","versionCode='117'");
