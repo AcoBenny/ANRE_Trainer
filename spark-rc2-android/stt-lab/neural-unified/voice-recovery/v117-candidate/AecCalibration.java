@@ -93,11 +93,11 @@ final class AecCalibration implements ExperimentalAecMonitor.Sink {
         host.status(profile!=null?"Calibrare scurtă reușită. Pornește Hands-free; întrerupere experimentală activă pentru ruta curentă.":"Calibrare nereușită sau oprită. Continuă în modul v116.");
     }
     void cancel(){
-        invalidate();
+        if(running||draining||dialog!=null)invalidate();
         if(running||draining)finish(false);
         else if(dialog!=null){AlertDialog old=dialog;dialog=null;old.dismiss();}
     }
-    void close(){closed=true;cancel();monitor.close();}
+    void close(){closed=true;invalidate();cancel();monitor.close();}
     @Override public void route(long token,int deviceId){if(token==id&&running)input=deviceId;}
     @Override public void ready(long token,long ms){}
     @Override public void frame(long token,long ms,double rms,int count){
