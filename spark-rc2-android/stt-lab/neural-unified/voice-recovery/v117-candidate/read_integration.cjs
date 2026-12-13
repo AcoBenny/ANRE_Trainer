@@ -3,7 +3,7 @@ function createReadIntegration(gateFactory,port,clock){
  let context=null;
  function stop(reason){const x=context;if(!x)return;context=null;port.cancel(x.request);port.abort(reason);}
  function begin(read){
-  if(context)stop("overlapping-read");
+  if(context){stop("overlapping-read");return;}
   context={...read,gate:gateFactory(),profile:false,ended:false,quietRequested:false,finished:false,created:clock()};
   port.begin(read.request);
  }
@@ -78,6 +78,7 @@ function testIntegration(factory,gateFactory){
  test("native ack timeout holds",()=>{const x=setup();x.ready();x.burst();x.at(2000);return x.count("abort")===1&&x.count("readDone")===0});
  test("missing admission response holds",()=>{const x=setup();x.at(1600);return x.count("abort")===1});
  test("native fatal disarms",()=>{const x=setup();x.ready();x.ev("fatal",{id:1},100);return x.count("abort")===1});
+ test("overlapping read aborts without second lease",()=>{const x=setup();x.ready();x.bridge.begin({request:"read-2-1",question:"q2",epoch:2});return x.count("abort")===1&&x.count("cancel")===1&&x.count("begin")===1});
  return cases;
 }
 module.exports={createReadIntegration,testIntegration};
