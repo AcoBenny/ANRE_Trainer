@@ -1,0 +1,101 @@
+# INERT TEMPLATE. Do not copy under .github/workflows without owner authorization.
+# At authorization replace APPROVED_PARENT_SHA with exact final checkpoint SHA.
+name: ANRE SPARK v117 single physical owner-test build
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-v117-once.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'SPARK v117 authorized single physical owner-test build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+      REC: spark-rc2-android/stt-lab/neural-unified/voice-recovery
+      APPROVED_PARENT: df0922dad42eb3d38e9a53f59ebade22500cee4c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify authorized parent and recover exact retained v116 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APPROVED_PARENT"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/anre-v117-once.yml
+          QROOT="$RUNNER_TEMP/spark-v117"
+          mkdir "$QROOT"
+          echo "QROOT=$QROOT" >> "$GITHUB_ENV"
+          curl -fsSL --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/AcoBenny/ANRE_Trainer/actions/artifacts/16627698367/zip \
+            -o "$QROOT/v116.zip"
+          unset GH_TOKEN
+          printf '%s  %s\n' cace2c68c641fc41af8e80c4a04e315e64cd57609d321e7a4da4cf81f6bc965f "$QROOT/v116.zip" | sha256sum -c -
+          python3 - "$QROOT" <<'PY'
+          import hashlib,sys,zipfile
+          from pathlib import Path
+          q=Path(sys.argv[1])
+          with zipfile.ZipFile(q/'v116.zip') as z:
+              assert len(z.namelist())==len(set(z.namelist())) and z.testzip() is None
+              names=[n for n in z.namelist() if Path(n).name=='SPARK-v116-voice-recovery.apk']
+              assert len(names)==1
+              data=z.read(names[0])
+              assert len(data)==38668579 and hashlib.sha256(data).hexdigest()=='8aac5bc1f160f36048de14767863ba00921ebe807740e83b117a4e5997418a5c'
+              (q/'v116.apk').write_bytes(data)
+          PY
+      - name: Generate isolated overlay and fail fast before Android assembly
+        run: |
+          set -euo pipefail
+          node "$REC/v117-candidate/prepare_calibration.cjs" "$PWD"
+          node "$REC/v117-candidate/prepare_build.cjs" "$PWD"
+          bash -n "$REC/build_v117.sh"
+          python3 -m py_compile "$REC/reuse_v116.py" "$REC/migrate_v116_models.py"
+          node --check "$REC/voice_host.js"
+          node --check "$REC/v117-candidate/read_integration.cjs"
+          python3 "$REC/reuse_v116.py" "$QROOT/v116.apk" "$QROOT/reuse"
+          test "$(git hash-object spark-rc2-android/app/src/main/assets/index.html)" = 0a1c44bee45260b385e0a0f3825dd7492f3d982c
+          test "$(git hash-object "$REC/zen.js")" = 2c83f97f865310ebbde149e5f36e964f5eca18e7
+          test "$(git hash-object "$REC/zen.css")" = c1706defd7e7825b9bac2732225b6ad3e44d1ba4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision exact Android toolchain and pinned AAR
+        run: |
+          set -euo pipefail
+          bash "$LAB/provision_android.sh"
+          curl -fL --retry 2 --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          test "$(stat -c %s "$QROOT/sherpa-classes.aar")" = 58117176
+          printf '%s  %s\n' 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc "$QROOT/sherpa-classes.aar" | sha256sum -c -
+      - name: Assemble exactly one experimental APK and verify package
+        run: |
+          set -euo pipefail
+          bash "$REC/build_v117.sh" "$QROOT/sherpa-classes.aar" "$QROOT/reuse/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
+      - name: Deliver owner-test APK and optional migration script
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-v117-natural-handsfree
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-v117-natural-handsfree.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+            spark-rc2-android/stt-lab/neural-unified/voice-recovery/migrate_v116_models.py
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Evidence limits
+        if: always()
+        run: |
+          printf '%s\n' 'NATIVE_ENGINE_REBUILD=NONE' 'PHYSICAL_STT_AEC_USB_MIGRATION=NOT_RUN' 'EXPERIMENTAL_OWNER_TEST_ONLY; NO_MERGE_OR_RELEASE'
