@@ -22,6 +22,10 @@ function transform(f){
         try{d.show();return true;}catch(RuntimeException e){dialogs.reset();notice("Fereastra de configurare nu poate fi deschisă.");return false;}
     }
     private void closeDialogs(){AlertDialog old=dialogs.reset();if(old!=null)old.dismiss();}
+    private void requestCancel(AtomicBoolean token){
+        if(closed||!busy||cancel!=token)return;
+        token.set(true);notice("Anulare cerută. Aștept oprirea operației; fișierele verificate se păstrează.");
+    }
     private boolean available(){
         if(closed||!foreground)return false;
         if(busy){notice("Configurare în curs. Verifică progresul sau anulează operația.");return false;}
@@ -44,11 +48,12 @@ function transform(f){
  r(a,"if(closed||busy||!foreground||!accepted(host)||!tts.canConfigure()||!speech.canConfigure())return;",`if(!available())return;
         if(!accepted(host)){notice("Acceptă licența înainte de configurare.");return;}
         if(!tts.canConfigure()||!speech.canConfigure()){notice("Motorul vocal este ocupat sau verifică modelele. Oprește vocea și reîncearcă.");return;}`);
- r(a,'p.setOnCancelListener(d->token.set(true));p.setOnDismissListener(d->{if(dialog==p)dialog=null;});dialog=p;p.show();','p.setOnCancelListener(d->token.set(true));\n        if(!openDialog(p)){finish(token,"Fereastra de progres nu poate fi afișată. Nu am pornit descărcarea.");return;}');
+ r(a,'.setNegativeButton("Anulează",(d,w)->token.set(true))','.setNegativeButton("Anulează",(d,w)->requestCancel(token))');
+ r(a,'p.setOnCancelListener(d->token.set(true));p.setOnDismissListener(d->{if(dialog==p)dialog=null;});dialog=p;p.show();','p.setOnCancelListener(d->requestCancel(token));\n        if(!openDialog(p)){finish(token,"Fereastra de progres nu poate fi afișată. Nu am pornit descărcarea.");return;}');
  r(a,'tts.prepareInput(ok->{if(!ok){finish(token,"Motorul vocal nu s-a eliberat.");return;}drain(token,mode,0);});',`ui.postDelayed(()->{if(!closed&&busy&&cancel==token&&!token.get()&&waitingForTts)update(token,"Aștept eliberarea motorului de citire. Poți anula.");},10000);
         waitingForTts=true;
         try{tts.prepareInput(ok->{
-            if(closed||!busy||cancel!=token)return;
+            if(closed||!busy||cancel!=token||!waitingForTts)return;
             waitingForTts=false;
             if(token.get()||!foreground){finish(token,"Configurare întreruptă");return;}
             if(!ok){finish(token,"Motorul vocal nu s-a eliberat.");return;}
