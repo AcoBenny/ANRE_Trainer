@@ -48,12 +48,19 @@ function transform(f){
  r(a,"    private void chooseNetwork(String terms){",`    private void chooseLibraryAction(String terms){
         if(closed||busy||!foreground||dialog!=null||selectingLibrary||!accepted(host))return;
         Uri saved=libraryUri();
-        String[] actions={saved==null?"Conectează folderul Documents/SPARK":"Sincronizează biblioteca offline","Descarcă numai fișierele lipsă",saved==null?"Verifică modelele din aplicație":"Schimbă folderul / acordă acces din nou"};
+        String[] actions=saved==null?
+            new String[]{"Conectează folderul Documents/SPARK","Descarcă numai fișierele lipsă","Verifică modelele din aplicație"}:
+            new String[]{"Sincronizează biblioteca offline","Descarcă numai fișierele lipsă","Schimbă folderul / acordă acces din nou","Deconectează biblioteca (păstrează fișierele)"};
         AlertDialog menu=new AlertDialog.Builder(host).setTitle("Modele vocale")
             .setItems(actions,(d,w)->ui.post(()->{
                 if(w==0){if(saved==null)selectLibrary();else begin(null);}
                 else if(w==1)chooseNetwork(terms);
-                else if(saved==null)begin(null);else selectLibrary();
+                else if(w==2){if(saved==null)begin(null);else selectLibrary();}
+                else if(w==3&&saved!=null){
+                    if(!host.getSharedPreferences("spark-voice-library",0).edit().remove("tree").commit()){notice("Deconectarea nu a fost salvată.");return;}
+                    try{host.getContentResolver().releasePersistableUriPermission(saved,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);}catch(RuntimeException ignored){}
+                    notice("Biblioteca deconectată. Fișierele și progresul au rămas intacte.");
+                }
             })).setNegativeButton("Renunță",null).create();
         dialog=menu;menu.setOnDismissListener(d->{if(dialog==menu)dialog=null;});menu.show();
     }
