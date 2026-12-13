@@ -17,7 +17,7 @@ const pins={
 };
 function transform(f,prior){
  const r=(p,a,b)=>{if(f[p].split(a).length!==2)throw Error("anchor "+p+" "+a.slice(0,100));f[p]=f[p].replace(a,b);};
- const j=rec+"UnifiedSpeech.java",e=rec+"ParakeetEntry.java",c=rec+"ParakeetCapture.java",v=rec+"voice_host.js",n=rec+"natural_voice.js",z=rec+"zen.js",css=rec+"zen.css",test=rec+"recovery_test.cjs";
+ const j=rec+"UnifiedSpeech.java",e=rec+"ParakeetEntry.java",c=rec+"ParakeetCapture.java",v=rec+"voice_host.js",n=rec+"natural_voice.js",z=rec+"zen.js",css=rec+"zen.css",test=rec+"recovery_test.cjs",nv=rec+"NaturalVoice.java";
  // Reuse only the three qualified lexical/reducer changes; no barge-in monitor in recovery.
  const old=prior.transform({...Object.fromEntries(Object.keys(prior.pins).map(p=>[p,f[p]]))});
  for(const p of [root+"stt_policy.cjs",root+"unified/unified_helpers.cjs",rec+"handsfree_session.cjs"])f[p]=old[p];
@@ -36,6 +36,7 @@ function transform(f,prior){
  private boolean headroom(){return admission(economyEnabled)!=VoiceMemoryPolicy.Mode.BLOCKED;}
  private int pss(){try{return (int)Math.min(Integer.MAX_VALUE,android.os.Debug.getPss()/1024);}catch(RuntimeException x){return -1;}}
  private int[] guardedTokens(File model,short[] mono,AtomicBoolean parent)throws Exception{
+  lastMemory="Inferență în pregătire.";
   if(parent.get())return null;
   final AtomicBoolean child=new AtomicBoolean(),pressure=new AtomicBoolean();
   final java.util.concurrent.atomic.AtomicLong minAvail=new java.util.concurrent.atomic.AtomicLong(Long.MAX_VALUE);
@@ -115,6 +116,7 @@ function transform(f,prior){
             if(!ok){rejectArm(test,"Redarea nu s-a eliberat. Oprește vocea și reîncearcă.");return;}
             if(host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){rejectArm(test,"Permisiunea microfonului lipsește.");return;}
             boolean wantParakeet=!"local".equals(mode)&&parakeetEntry.modelReady();
+            if((test||"parakeet".equals(mode))&&!wantParakeet){rejectArm(test,"Model STT indisponibil după pregătire.");return;}
             if(test)economyProbePassed=false;
             ro.spark.memory.neural.lab.VoiceMemoryPolicy.Mode admit=parakeetEntry.admission(test||economyProbePassed);
             if(wantParakeet&&admit==ro.spark.memory.neural.lab.VoiceMemoryPolicy.Mode.BLOCKED){
@@ -165,6 +167,8 @@ for(const x of [engine,importParakeet,restoreParakeet,label,typed,review,ime,lim
  r(v,'typedPending=null;armingQuestion=c.key;tts.cancel();bridge.arm(mode);','typedPending=null;armingQuestion=c.key;tts.cancel();refresh();bridge.arm(mode);');
  r(v,'  if(kind==="disarmed"){if(state.enabled||armed)halt("Sesiune închisă de Android.",true);return;}','  if(kind==="arm-rejected"){if(armingQuestion!==null)halt(String(value),true);return;}\n  if(kind==="disarmed"){if(state.enabled||armed||armingQuestion!==null)halt("Sesiune închisă de Android.",true);return;}');
  r(v,'    armed=true;dispatch({type:"foreground",value:true});','    armed=true;armingQuestion=null;dispatch({type:"foreground",value:true});');
+ // Explicit read rejection prevents a silent 120 s UI wait while another engine owns audio.
+ r(nv,'if(!eligible()||id==null||!id.matches("nv-[0-9]+-[0-9]+-[0-9]+")||id.length()>100)return;','if(id==null||!id.matches("nv-[0-9]+-[0-9]+-[0-9]+")||id.length()>100)return;if(!eligible()){emit(id,"error");return;}');
  // Manual speaker button: start/stop, reads feedback if already submitted.
  r(n,'return {start,stop,event};','return {start,stop,event,isActive:()=>active!==null};');
  r(n,'function update(){const s=snapshot();read.disabled=!available||!s;feedback.disabled=!available||!s?.submitted;}','function update(){const s=snapshot();read.disabled=!available||!s||!!window.AnreUnifiedVoice?.isActive();feedback.disabled=!available||!s?.submitted;read.setAttribute("aria-pressed",String(c.isActive()));read.setAttribute("aria-label",c.isActive()?"Oprește citirea":s?.submitted?"Citește feedback":"Citește întrebarea");read.title=read.getAttribute("aria-label");}');
@@ -176,6 +180,7 @@ for(const x of [engine,importParakeet,restoreParakeet,label,typed,review,ime,lim
  r(z,'if(child.tagName==="SELECT"){const label=child===ui.voice?"Voce":"Viteză";sound.stack.appendChild(field(label,child));customPicker(child,label);continue;}','if(child.tagName==="SELECT"){const isEngine=child.id==="spark-stt-engine",label=isEngine?"Recunoaștere":child===ui.voice?"Voce":"Viteză";(isEngine?voice:sound.stack).appendChild(field(label,child));customPicker(child,label);continue;}');
  r(z,' technical.stack.appendChild(child);',' if(["Verifică vocea","Citește feedback","Verifică model TTS","Verifică model STT"].includes(child.textContent))continue;\n technical.stack.appendChild(child);');
  r(z,'ui.stop.textContent="STOP";','ui.stop.hidden=true;');
+ r(z,'voice.appendChild(voiceDiagnostic);','voice.appendChild(voiceDiagnostic);\nconst testRead=makeButton("Testează citirea",()=>{window.AnreUnifiedVoice?.stop();window.AnreNaturalVoice?.cancel();voiceDiagnostic.textContent="Test TTS în curs…";window.AnreNaturalVoice?.sessionPrompt("Aceasta este o probă locală de voce SPARK.",ok=>{voiceDiagnostic.textContent=ok?"Citirea s-a terminat. Confirmă că ai auzit vocea.":"Citire indisponibilă. Verifică vocea offline și modelele.";});});testRead.id="spark-test-tts";voice.appendChild(testRead);');
  r(z,'const back=decorate(makeButton("",()=>show("home")),"home","Acasă");back.id="sapphire-pause";wrap.querySelector(".header").insertBefore(back,tools);',`ui.read.id="sapphire-speaker";ui.read.textContent="🔊";ui.read.setAttribute("aria-label","Citește întrebarea");wrap.querySelector(".header").insertBefore(ui.read,mic);`);
  r(z,' mic.hidden=page==="settings"||page==="progress";',' ui.read.hidden=page!=="study"||!active;\n mic.hidden=page==="settings"||page==="progress";');
  r(z,'const settingsShortcut=makeButton("⚙",()=>show("settings"));settingsShortcut.id="zen-study-settings";settingsShortcut.setAttribute("aria-label","Setări");wrap.querySelector(".header").insertBefore(settingsShortcut,tools);','// Bottom navigation is the only home/settings navigation.');
