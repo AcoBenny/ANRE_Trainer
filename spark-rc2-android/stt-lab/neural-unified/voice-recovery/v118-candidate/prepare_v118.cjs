@@ -79,27 +79,30 @@ function transform(f,prior){
  r(j,"    private boolean useParakeet,inputPreparing,diagnostic;","    private boolean economyProbePassed,economyDiagnostic;\n    private boolean useParakeet,inputPreparing,diagnostic;");
  r(j,"if(!value)disarm();}","if(!value){economyProbePassed=false;parakeetEntry.setEconomy(false);disarm();}}");
  r(j,"if(b)disarm();}","if(b){economyProbePassed=false;parakeetEntry.setEconomy(false);disarm();}}");
- r(j,"boolean wasDiagnostic=diagnostic;diagnostic=false;","boolean wasDiagnostic=diagnostic;diagnostic=false;economyDiagnostic=false;");
+ r(j,"boolean wasDiagnostic=diagnostic;diagnostic=false;","boolean wasDiagnostic=diagnostic;diagnostic=false;economyDiagnostic=false;parakeetEntry.setEconomy(false);");
  const start=f[j].indexOf("    private void arm(String mode,boolean test){"),end=f[j].indexOf("    private void listen(String id){",start);if(start<0||end<=start)throw Error("arm bounds");
  f[j]=f[j].slice(0,start)+`    private boolean localAvailable(){return Build.VERSION.SDK_INT>=31&&SpeechRecognizer.isOnDeviceRecognitionAvailable(host);}
     private void notice(boolean test,String value){emit(test?"diagnostic":"status","",value);}
+    private void rejectArm(boolean test,String value){emit(test?"diagnostic":"arm-rejected","",value);}
     private void arm(String mode,boolean test){
-        if(!eligible()||armed||consent!=null||draining()){notice(test,"Vocea este ocupată sau indisponibilă. Reîncearcă după oprire.");return;}
-        if(!"auto".equals(mode)&&!"local".equals(mode)&&!"parakeet".equals(mode)){notice(test,"Alege un motor offline.");return;}
-        if(("parakeet".equals(mode)||test)&&!parakeetEntry.modelReady()){notice(test,"Model STT indisponibil. Configurează vocea în Setări.");return;}
-        if("local".equals(mode)&&!localAvailable()){notice(test,"Recunoașterea strict locală Android nu este disponibilă pe acest dispozitiv.");return;}
-        if("auto".equals(mode)&&!parakeetEntry.modelReady()&&!localAvailable()){notice(test,"Configurează modelele offline în Setări.");return;}
+        if(!eligible()||armed||consent!=null||draining()){rejectArm(test,"Vocea este ocupată sau indisponibilă. Reîncearcă după oprire.");return;}
+        if(!"auto".equals(mode)&&!"local".equals(mode)&&!"parakeet".equals(mode)){rejectArm(test,"Alege un motor offline.");return;}
+        if(("parakeet".equals(mode)||test)&&!parakeetEntry.modelReady()){rejectArm(test,"Model STT indisponibil. Configurează vocea în Setări.");return;}
+        if("local".equals(mode)&&!localAvailable()){rejectArm(test,"Recunoașterea strict locală Android nu este disponibilă pe acest dispozitiv.");return;}
+        if("auto".equals(mode)&&!parakeetEntry.modelReady()&&!localAvailable()){rejectArm(test,"Configurează modelele offline în Setări.");return;}
         if(host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
-            notice(test,"Acordă accesul la microfon, apoi pornește din nou.");
+            rejectArm(test,"Acordă accesul la microfon, apoi pornește din nou.");
             host.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},72);return;
         }
+        final boolean[] accepted={false};
         consent=new AlertDialog.Builder(host).setTitle(test?"Test voce offline":"Hands-free offline")
             .setMessage(test?"Spune «Varianta A» când apare instrucțiunea. Dacă memoria este redusă, se poate încerca modul economic experimental; aplicația poate fi oprită de Android dacă memoria devine insuficientă. Progresul salvat rămâne pe disc.":"Vocea se procesează local. Microfonul pornește după eliberarea memoriei de redare. Apasă microfonul din nou pentru oprire.")
             .setNegativeButton("Renunță",null).setPositiveButton("Pornește",(d,w)->{
-                if(!eligible()||armed||draining()||host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)return;
+                accepted[0]=true;
+                if(!eligible()||armed||draining()||host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){rejectArm(test,"Pornirea a fost anulată.");return;}
                 prepareArm(mode,test);
             }).create();
-        consent.setOnDismissListener(d->consent=null);
+        consent.setOnDismissListener(d->{consent=null;if(!accepted[0])rejectArm(test,"Pornire anulată.");});
         consent.show();
     }
     private void prepareArm(String mode,boolean test){
@@ -109,16 +112,16 @@ function transform(f,prior){
         tts.prepareInput(ok->{
             inputPreparing=false;syncInput();
             if(attempt!=generation||!eligible())return;
-            if(!ok){notice(test,"Redarea nu s-a eliberat. Oprește vocea și reîncearcă.");return;}
-            if(host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){notice(test,"Permisiunea microfonului lipsește.");return;}
+            if(!ok){rejectArm(test,"Redarea nu s-a eliberat. Oprește vocea și reîncearcă.");return;}
+            if(host.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){rejectArm(test,"Permisiunea microfonului lipsește.");return;}
             boolean wantParakeet=!"local".equals(mode)&&parakeetEntry.modelReady();
             if(test)economyProbePassed=false;
             ro.spark.memory.neural.lab.VoiceMemoryPolicy.Mode admit=parakeetEntry.admission(test||economyProbePassed);
             if(wantParakeet&&admit==ro.spark.memory.neural.lab.VoiceMemoryPolicy.Mode.BLOCKED){
                 if("auto".equals(mode)&&localAvailable())wantParakeet=false;
-                else{notice(test,parakeetEntry.readiness()+" · "+(test?"Închide alte aplicații și reia testul.":"Testează vocea în Setări pentru modul economic."));return;}
+                else{rejectArm(test,parakeetEntry.readiness()+" · "+(test?"Închide alte aplicații și reia testul.":"Testează vocea în Setări pentru modul economic."));return;}
             }
-            if(!wantParakeet&&!localAvailable()){notice(test,"Motor offline indisponibil. Nu se trece online.");return;}
+            if(!wantParakeet&&!localAvailable()){rejectArm(test,"Motor offline indisponibil. Nu se trece online.");return;}
             parakeetEntry.setEconomy(wantParakeet&&admit==ro.spark.memory.neural.lab.VoiceMemoryPolicy.Mode.ECONOMY_TRIAL);
             economyDiagnostic=test&&parakeetEntry.economyEnabled();
             strict=true;useParakeet=wantParakeet;armed=true;diagnostic=test;
@@ -156,8 +159,12 @@ engine.onchange=()=>{halt("Motor selectat · "+engine.selectedOptions[0].textCon
 for(const x of [engine,importParakeet,restoreParakeet,label,typed,review,ime,limits])settings.appendChild(x);`);
  r(v,'Întreruperea vocală experimentală oprește citirea; răspunde când apare Te ascult.','Citire și ascultare pe rând. Întreruperea automată este amânată până la validarea offline.');
  r(v,'hands.onclick=()=>choose("auto");','hands.onclick=()=>choose(engine.value);');
- r(v,'hands.disabled=parakeet.disabled=local.disabled=service.disabled=state.enabled||armed||!c||c.submitted;','hands.disabled=state.enabled||armed||!c||c.submitted;engine.disabled=state.enabled||armed;tts.refreshRead?.();');
- r(v,'window.AnreUnifiedVoice={startHandsFree:()=>{if(!state.enabled&&!armed)choose("auto");},','window.AnreUnifiedVoice={isActive:()=>state.enabled||armed,startHandsFree:()=>{if(!state.enabled&&!armed)choose(engine.value);},');
+ r(v,'hands.disabled=parakeet.disabled=local.disabled=service.disabled=state.enabled||armed||!c||c.submitted;','hands.disabled=state.enabled||armed||armingQuestion!==null||!c||c.submitted;engine.disabled=state.enabled||armed||armingQuestion!==null;tts.refreshRead?.();');
+ r(v,'window.AnreUnifiedVoice={startHandsFree:()=>{if(!state.enabled&&!armed)choose("auto");},','window.AnreUnifiedVoice={isActive:()=>state.enabled||armed||armingQuestion!==null,startHandsFree:()=>{if(!state.enabled&&!armed&&armingQuestion===null)choose(engine.value);},');
+ r(v,'window.SparkZen?.voiceState(state.enabled||armed);','window.SparkZen?.voiceState(state.enabled||armed||armingQuestion!==null);');
+ r(v,'typedPending=null;armingQuestion=c.key;tts.cancel();bridge.arm(mode);','typedPending=null;armingQuestion=c.key;tts.cancel();refresh();bridge.arm(mode);');
+ r(v,'  if(kind==="disarmed"){if(state.enabled||armed)halt("Sesiune închisă de Android.",true);return;}','  if(kind==="arm-rejected"){if(armingQuestion!==null)halt(String(value),true);return;}\n  if(kind==="disarmed"){if(state.enabled||armed||armingQuestion!==null)halt("Sesiune închisă de Android.",true);return;}');
+ r(v,'    armed=true;dispatch({type:"foreground",value:true});','    armed=true;armingQuestion=null;dispatch({type:"foreground",value:true});');
  // Manual speaker button: start/stop, reads feedback if already submitted.
  r(n,'return {start,stop,event};','return {start,stop,event,isActive:()=>active!==null};');
  r(n,'function update(){const s=snapshot();read.disabled=!available||!s;feedback.disabled=!available||!s?.submitted;}','function update(){const s=snapshot();read.disabled=!available||!s||!!window.AnreUnifiedVoice?.isActive();feedback.disabled=!available||!s?.submitted;read.setAttribute("aria-pressed",String(c.isActive()));read.setAttribute("aria-label",c.isActive()?"Oprește citirea":s?.submitted?"Citește feedback":"Citește întrebarea");read.title=read.getAttribute("aria-label");}');
