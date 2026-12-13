@@ -35,6 +35,12 @@ function transform(f,prior){
  public String memoryReport(){return lastMemory;}
  private boolean headroom(){return admission(economyEnabled)!=VoiceMemoryPolicy.Mode.BLOCKED;}
  private int pss(){try{return (int)Math.min(Integer.MAX_VALUE,android.os.Debug.getPss()/1024);}catch(RuntimeException x){return -1;}}
+ private String lifetimeHighWater(){
+  try(BufferedReader in=new BufferedReader(new FileReader("/proc/self/status"))){
+   String line;while((line=in.readLine())!=null)if(line.startsWith("VmHWM:"))return Long.toString(Long.parseLong(line.replaceAll("[^0-9]",""))/1024);
+  }catch(Exception ignored){}
+  return "?";
+ }
  private int[] guardedTokens(File model,short[] mono,AtomicBoolean parent)throws Exception{
   lastMemory="Inferență în pregătire.";
   if(parent.get())return null;
@@ -46,7 +52,7 @@ function transform(f,prior){
    if(i!=null)minAvail.accumulateAndGet(i.availMem,Math::min);
    if(i==null||VoiceMemoryPolicy.pressure(i.availMem,i.threshold,i.totalMem,i.lowMemory)){pressure.set(true);child.set(true);}
   };
-  final int before=pss();sample.run();
+  final int before=pss();final long started=android.os.SystemClock.elapsedRealtime();sample.run();
   if(pressure.get()){economyEnabled=false;throw new IOException("RAM_PRESSURE");}
   if(child.get())return null;
   ScheduledFuture<?> watch=memoryWatch.scheduleAtFixedRate(sample,100,100,TimeUnit.MILLISECONDS);
@@ -55,7 +61,7 @@ function transform(f,prior){
   catch(RuntimeException ex){if(!pressure.get())throw new IOException("INFERENCE_ERROR",ex);}
   finally{
    watch.cancel(false);sample.run();
-   lastMemory="RAM minimă eșantionată: "+(minAvail.get()==Long.MAX_VALUE?"?":Long.toString(minAvail.get()/VoiceMemoryPolicy.MIB))+" MiB · PSS înainte/după: "+before+"/"+pss()+" MiB";
+   lastMemory="RAM minimă eșantionată: "+(minAvail.get()==Long.MAX_VALUE?"?":Long.toString(minAvail.get()/VoiceMemoryPolicy.MIB))+" MiB · PSS înainte/după: "+before+"/"+pss()+" MiB · RSS maxim de la pornire: "+lifetimeHighWater()+" MiB · inferență: "+(android.os.SystemClock.elapsedRealtime()-started)+" ms";
    if(pressure.get())economyEnabled=false;
   }
   if(pressure.get())throw new IOException("RAM_PRESSURE");
@@ -167,6 +173,8 @@ for(const x of [engine,importParakeet,restoreParakeet,label,typed,review,ime,lim
  r(v,'typedPending=null;armingQuestion=c.key;tts.cancel();bridge.arm(mode);','typedPending=null;armingQuestion=c.key;tts.cancel();refresh();bridge.arm(mode);');
  r(v,'  if(kind==="disarmed"){if(state.enabled||armed)halt("Sesiune închisă de Android.",true);return;}','  if(kind==="arm-rejected"){if(armingQuestion!==null)halt(String(value),true);return;}\n  if(kind==="disarmed"){if(state.enabled||armed||armingQuestion!==null)halt("Sesiune închisă de Android.",true);return;}');
  r(v,'    armed=true;dispatch({type:"foreground",value:true});','    armed=true;armingQuestion=null;dispatch({type:"foreground",value:true});');
+ r(v,'typed.onfocus=()=>{if(state.enabled||armed)halt(','typed.onfocus=()=>{if(state.enabled||armed||armingQuestion!==null)halt(');
+ r(v,'if(!state.enabled){refresh();return;}','if(!state.enabled){if(armingQuestion!==null&&(!c||c.key!==armingQuestion||c.submitted)){halt("Întrebarea s-a schimbat înainte de pornire.");return;}refresh();return;}');
  // Explicit read rejection prevents a silent 120 s UI wait while another engine owns audio.
  r(nv,'if(!eligible()||id==null||!id.matches("nv-[0-9]+-[0-9]+-[0-9]+")||id.length()>100)return;','if(id==null||!id.matches("nv-[0-9]+-[0-9]+-[0-9]+")||id.length()>100)return;if(!eligible()){emit(id,"error");return;}');
  // Manual speaker button: start/stop, reads feedback if already submitted.
@@ -185,6 +193,7 @@ for(const x of [engine,importParakeet,restoreParakeet,label,typed,review,ime,lim
  r(z,' mic.hidden=page==="settings"||page==="progress";',' ui.read.hidden=page!=="study"||!active;\n mic.hidden=page==="settings"||page==="progress";');
  r(z,'const settingsShortcut=makeButton("⚙",()=>show("settings"));settingsShortcut.id="zen-study-settings";settingsShortcut.setAttribute("aria-label","Setări");wrap.querySelector(".header").insertBefore(settingsShortcut,tools);','// Bottom navigation is the only home/settings navigation.');
  f[css]+="\n.sapphire #sapphire-speaker{order:2;flex:0 0 46px;min-height:46px;width:46px;padding:8px;color:var(--accent);background:var(--glass-solid)}\n.sapphire #sapphire-speaker[aria-pressed=true]{border:2px solid var(--good);color:var(--good)}\n";
+ r(test,"check(s.includes('if(diagnostic){diagnostic=false;armed=false;emit(\"diagnostic\"'));","check(s.includes('if(diagnostic){\\n            diagnostic=false;armed=false;')&&s.includes('emit(\"diagnostic\",\"\",(pass?'));");
  r(test,"check(e.includes('3L*1024*1024*1024'));","check(e.includes('VoiceMemoryPolicy.admit'));");
  return f;
 }
