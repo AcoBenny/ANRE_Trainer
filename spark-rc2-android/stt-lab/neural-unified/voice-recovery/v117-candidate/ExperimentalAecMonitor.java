@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class ExperimentalAecMonitor {
     public interface Sink {
+        default void route(long id, int deviceId) {}
         void ready(long id, long ms);
         void frame(long id, long ms, double rms, int samples);
         void failed(long id, long ms, String reason);
@@ -54,8 +55,16 @@ public final class ExperimentalAecMonitor {
     // host assertions, not WebView flags. No public JS interface is supplied.
     public boolean start(long id, int expectedDeviceId, boolean consent,
                          boolean foreground, boolean routeQualified, boolean exclusiveLease) {
+        return startInternal(id,expectedDeviceId,consent,foreground,routeQualified,exclusiveLease,false);
+    }
+    // Only the native calibration controller may request discovery, never JS.
+    public boolean startCalibration(long id, boolean consent, boolean foreground, boolean exclusiveLease) {
+        return startInternal(id,-1,consent,foreground,true,exclusiveLease,true);
+    }
+    private boolean startInternal(long id,int expectedDeviceId,boolean consent,boolean foreground,
+                                  boolean routeQualified,boolean exclusiveLease,boolean discover) {
         checkMain();
-        if (closed || busy || id<=lastId || expectedDeviceId<0 || !consent ||
+        if (closed || busy || id<=lastId || (!discover && expectedDeviceId<0) || !consent ||
             !foreground || !routeQualified || !exclusiveLease || Build.VERSION.SDK_INT<29 ||
             context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
             return false;
@@ -101,14 +110,14 @@ public final class ExperimentalAecMonitor {
             while(!t.get() && rec.getActiveRecordingConfiguration()==null &&
                   SystemClock.elapsedRealtime()-started<500) Thread.sleep(10);
             if(t.get())return;
-            verify(rec,aec,deviceId);
-            main.post(()->{if(live(id,t))sink.ready(id,SystemClock.elapsedRealtime());});
+            final int boundDevice=verify(rec,aec,deviceId);
+            main.post(()->{if(live(id,t)){sink.route(id,boundDevice);sink.ready(id,SystemClock.elapsedRealtime());}});
             int used=0;
             long lastData=SystemClock.elapsedRealtime();
             while(!t.get() && SystemClock.elapsedRealtime()<deadline) {
                 if(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)
                     throw new IllegalStateException("PERMISSION_LOST");
-                verify(rec,aec,deviceId);
+                verify(rec,aec,boundDevice);
                 int n=rec.read(frame,used,frame.length-used,AudioRecord.READ_NON_BLOCKING);
                 if(n<0) throw new IllegalStateException("READ_ERROR");
                 if(n==0){
@@ -147,12 +156,13 @@ public final class ExperimentalAecMonitor {
             });
         }
     }
-    private static void verify(AudioRecord rec,AcousticEchoCanceler aec,int expected) {
+    private static int verify(AudioRecord rec,AcousticEchoCanceler aec,int expected) {
         if(rec.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING || !aec.hasControl() || !aec.getEnabled())
             throw new IllegalStateException("AEC_OR_RECORD_LOST");
         AudioRecordingConfiguration config=rec.getActiveRecordingConfiguration();
         if(config==null || config.isClientSilenced())throw new IllegalStateException("SILENCED_OR_UNKNOWN");
         AudioDeviceInfo route=rec.getRoutedDevice();
-        if(route==null || route.getId()!=expected)throw new IllegalStateException("ROUTE_CHANGED");
+        if(route==null || (expected>=0 && route.getId()!=expected))throw new IllegalStateException("ROUTE_CHANGED");
+        return route.getId();
     }
 }
