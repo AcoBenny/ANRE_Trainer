@@ -58,7 +58,13 @@ final class AecCalibration implements ExperimentalAecMonitor.Sink {
             .setNegativeButton("STOP",(d,w)->finish(false)).setCancelable(false).create();
         dialog.show();
         main.postDelayed(timeout,25000);
-        if(!monitor.startCalibration(id,true,true,true)){released=true;finish(false);}
+        final long expected=id;
+        // Acknowledge prior playback cleanup before opening even the calibration mic.
+        host.quiesce(ok->{
+            if(expected!=id||!running)return;
+            if(!ok||host.volume()!=volume){released=true;finish(false);return;}
+            if(!monitor.startCalibration(id,true,true,true)){released=true;finish(false);}
+        });
     }
     private void finish(boolean pass){
         if(!running&&!draining)return;
