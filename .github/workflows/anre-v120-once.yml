@@ -1,0 +1,106 @@
+# INERT TEMPLATE. Only place under .github/workflows after explicit owner build authorization.
+# Replace APPROVED_PARENT_SHA with exact authorized checkpoint.
+name: ANRE SPARK v120 single instant voice build
+on:
+  push:
+    branches:
+      - feat/anre-natural-voice-a0-20261205
+    paths:
+      - '.github/workflows/anre-v120-once.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.event.head_commit.message == 'SPARK v120 authorized single instant voice build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      LAB: spark-rc2-android/stt-lab/neural-unified
+      REC: spark-rc2-android/stt-lab/neural-unified/voice-recovery
+      APPROVED_PARENT: d991398eabf0ace2654eb0764cfc918403d3a860
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify authorized parent and recover exact retained v119 build input
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$APPROVED_PARENT"
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/anre-v120-once.yml
+          QROOT="$RUNNER_TEMP/spark-v120"
+          mkdir "$QROOT"
+          echo "QROOT=$QROOT" >> "$GITHUB_ENV"
+          python3 "$REC/v120-candidate/recover_build_input.py" "$REC/v120-candidate/SPARK-v119-build-input.zip" "$QROOT/v119.apk"
+      - name: Generate overlay and verify exact browser-tested inputs
+        run: |
+          set -euo pipefail
+          node "$REC/v118-candidate/prepare_v118.cjs" "$PWD"
+          node "$REC/v118-candidate/prepare_build_v118.cjs" "$PWD"
+          bash -n "$REC/build_v118.sh"
+          python3 -m py_compile "$REC/reuse_v116_v117.py" "$REC/migrate_to_v118.py"
+          python3 "$REC/v120-candidate/reuse_v119.py" "$QROOT/v119.apk" "$QROOT/reuse"
+          printf '%s  %s\n' 51dd79331226b4785c1337b038d3d30a869b03e1dc73b51dd2c88242e3051e4f spark-rc2-android/app/src/main/assets/index.html \
+            2a06cf494681cac41bebcad34477d4bb58aef549fd3ff034d2d909014d35dff3 "$REC/natural_voice.js" \
+            f7621824a17544fd9bceb9d4448d406d3085e8cd0b3d7adc5347effe87c607c4 "$REC/zen.js" \
+            ca81889a1d74fe160b8058d50913b23cb7c271effbd8f36665717f74fc2fd98e "$REC/zen.css" \
+            78fbf6a3f4c497626b2ae9642e06d846c5ef8ce699caaab3194a76790367c16a "$REC/build_v118.sh" \
+            292e8a2c1c1cbdd3b041fa90d3cca1c9680e6c293106d0b0bd199d1e4154bb2f "$REC/migrate_to_v118.py" \
+            20b0810620e80fe31eee3f00e1addc88e2f439f56a327ded4ddc51b716615de0 "$REC/reuse_v116_v117.py" | sha256sum -c -
+          python3 - "$REC" <<'PY'
+          import sys,hashlib
+          from pathlib import Path
+          rec=Path(sys.argv[1]); stt=rec.parent.parent
+          parts=["(function(){\n'use strict';\n"]
+          for name,p in [("HFCore",rec/"handsfree_session.cjs"),("STTPolicy",stt/"stt_policy.cjs"),("UnifiedHelpers",stt/"unified/unified_helpers.cjs")]:
+              parts.append("const "+name+"=(function(){const module={exports:{}};\n"+p.read_text(encoding="utf-8")+"\nreturn module.exports;})();\n")
+          parts.extend([(rec/"voice_host.js").read_text(encoding="utf-8"),"\n})();\n"])
+          assert hashlib.sha256("".join(parts).encode("utf-8")).hexdigest()=="817d7cc6d9eeedf67e201a10956619c2efc07868fc1dacde591d9777cf65e4ce"
+          print("BROWSER_TESTED_UI_BYTES_EXACT=PASS")
+          PY
+          node "$REC/v118-candidate/prepare_library.cjs" "$PWD"
+          bash -n "$REC/build_v118.sh"
+          node "$REC/v119-candidate/prepare_v119.cjs" "$PWD"
+          bash -n "$REC/build_v119.sh"
+          python3 -m py_compile "$REC/v119-candidate/seed_spark_library_v119.py" "$REC/v119-candidate/reuse_v118.py"
+          printf '%s  %s\n' e438189b0df5cfb639246f04277816ef47e0b72408da9bc3b278d7eb4ca815c9 "$LAB/zen-ui/SmartVoiceSetup.java" 7b7a528a9a112619e9caee7b740a62d5ecdd8fcb5dc7be980be6876cd1f16844 "$REC/build_v119.sh" | sha256sum -c -
+          node "$REC/v120-candidate/prepare_v120.cjs" "$PWD"
+          bash -n "$REC/build_v120.sh"
+          python3 -m py_compile "$REC/v120-candidate/seed_spark_library_v120.py" "$REC/v120-candidate/reuse_v119.py"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Provision exact Android toolchain and pinned AAR
+        run: |
+          set -euo pipefail
+          bash "$LAB/provision_android.sh"
+          curl -fL --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' -o "$QROOT/sherpa-classes.aar" https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+          test "$(stat -c %s "$QROOT/sherpa-classes.aar")" = 58117176
+          printf '%s  %s\n' 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc "$QROOT/sherpa-classes.aar" | sha256sum -c -
+      - name: Assemble exactly one standalone owner-test APK
+        run: |
+          set -euo pipefail
+          mkdir "$QROOT/library-fixtures"
+          javac --release 8 -d "$QROOT/library-fixtures" "$REC/v118-candidate/"{PersistentModelFiles,PersistentModelFilesTest}.java
+          java -cp "$QROOT/library-fixtures" ro.spark.memory.neural.lab.PersistentModelFilesTest
+          bash "$REC/build_v120.sh" "$QROOT/sherpa-classes.aar" "$QROOT/reuse/lite" "$QROOT/reuse/patched" "$QROOT/owner-test" "$QROOT/reuse/notices"
+      - name: Deliver owner-test APK and optional migration script
+        uses: actions/upload-artifact@v4
+        with:
+          name: SPARK-v120-instant-voice
+          path: |
+            ${{ env.QROOT }}/owner-test/SPARK-v120-instant-voice.apk
+            ${{ env.QROOT }}/owner-test/APK-SHA256.txt
+            spark-rc2-android/stt-lab/neural-unified/voice-recovery/v120-candidate/seed_spark_library_v120.py
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Evidence limits
+        if: always()
+        run: |
+          printf '%s\n' 'NATIVE_ENGINE_REBUILD=NONE' 'PHYSICAL_STT_TTS_RAM_USB=NOT_RUN' 'AEC_DEFERRED; OWNER_TEST_ONLY; NO_MERGE_OR_RELEASE'
