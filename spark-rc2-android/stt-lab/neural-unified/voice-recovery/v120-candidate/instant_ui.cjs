@@ -17,7 +17,7 @@ function transformUi(natural,host,zen,css){
   r("natural",'active.id=null;active.index++;const epoch=active.epoch;timer=schedule','active.id=null;active.index++;phase("preparing","Următorul segment");const epoch=active.epoch;timer=schedule');
   r("natural",'return {normalize,plan,controller};','return {normalize,plan,fastPlan,controller};');
   r("natural",'const def=el("option","Voce automată");def.value="";voice.appendChild(def);','const def=el("option","Automat rapid · Android offline");def.value="";voice.appendChild(def);let preferredVoice=null;try{preferredVoice=localStorage.getItem("spark-v120-tts-preference");}catch(_){}');
-  r("natural",'if(done)done(ok);});let available=false;','if(done)done(ok);},(phase,detail)=>window.SparkZen?.voicePhase("tts",phase,detail));let available=false;');
+  r("natural",'if(done)done(ok);});let available=false;','if(done)done(ok);},(phase,detail)=>window.SparkZen?.voicePhase?.("tts",phase,detail));let available=false;');
   r("natural",'spoken:text,pauseAfterMs:300','spoken:text,pauseAfterMs:0');
   r("natural",'c.start(core.plan(snapshot(),kind),Number(speed.value),voice.value)','c.start(core.fastPlan(core.plan(snapshot(),kind),voice.value),Number(speed.value),voice.value)');
   r("natural",'c.start(core.plan(q,q?.submitted?"feedback":"question"),Number(speed.value),voice.value)','c.start(core.fastPlan(core.plan(q,q?.submitted?"feedback":"question"),voice.value),Number(speed.value),voice.value)');
@@ -25,7 +25,7 @@ function transformUi(natural,host,zen,css){
   r("natural",'const previous=voice.value;available=Array.isArray(names)&&names.length>0;','available=Array.isArray(names)&&names.length>0;');
   r("natural",'if(available){const neural=names.find(n=>n.startsWith("Supertonic 3 RO"));if(previous&&names.includes(previous))voice.value=previous;else if(neural)voice.value=neural;else voice.value="";}status.textContent=available?"Voce pregătită":"Configurează vocea din Setări";',`if(available){const neural=names.find(n=>n.startsWith("Supertonic 3 RO")),android=names.some(n=>!n.startsWith("Supertonic 3 RO"));def.disabled=!android;if(preferredVoice&&names.includes(preferredVoice))voice.value=preferredVoice;else if(android)voice.value="";else if(neural)voice.value=neural;}status.textContent=available?(voice.value.startsWith("Supertonic 3 RO")?"Supertonic neural pregătit":"Android offline pregătit (mod rapid)"):"Configurează vocea din Setări";`);
   r("natural",'speed.onchange=voice.onchange=()=>{window.AnreUnifiedVoice?.stop();c.stop("Setări voce schimbate. Apasă Citește.");};','speed.onchange=()=>{window.AnreUnifiedVoice?.stop();c.stop("Setări voce schimbate. Apasă Citește.");};voice.onchange=()=>{preferredVoice=voice.value;try{localStorage.setItem("spark-v120-tts-preference",preferredVoice);}catch(_){}speed.onchange();};');
-  r("host",'typedPending=null,listenStarted=0;','typedPending=null,listenStarted=0,actualListenRequest=null;\nfunction micPhase(phase,detail){window.SparkZen?.voicePhase("mic",phase,detail);}\nfunction beginListening(request){actualListenRequest=request;listenStarted=performance.now();micPhase("preparing","Pregătesc microfonul");bridge.listen(request);}\nfunction stopListeningIndicator(detail="Nu te ascult"){actualListenRequest=null;micPhase("idle",detail);}');
+  r("host",'typedPending=null,listenStarted=0;','typedPending=null,listenStarted=0,actualListenRequest=null,actualMicStage="idle";\nfunction micPhase(phase,detail){window.SparkZen?.voicePhase?.("mic",phase,detail);}\nfunction beginListening(request){actualListenRequest=request;actualMicStage="preparing";listenStarted=performance.now();micPhase("preparing","Pregătesc microfonul");bridge.listen(request);}\nfunction stopListeningIndicator(detail="Nu te ascult"){actualListenRequest=null;actualMicStage="idle";micPhase("idle",detail);}');
   r("host",'tts.cancel();if(!nativeAlreadyStopped)bridge.stop();status.textContent=reason;','tts.cancel();stopListeningIndicator(reason);if(!nativeAlreadyStopped)bridge.stop();status.textContent=reason;');
   r("host",'case "cancel-recognition":bridge.cancelAttempt();break;','case "cancel-recognition":stopListeningIndicator();bridge.cancelAttempt();break;');
   r("host",'status.textContent="Citire întrebare";tts.sessionRead','stopListeningIndicator();status.textContent="Citire întrebare";tts.sessionRead');
@@ -38,11 +38,11 @@ function transformUi(natural,host,zen,css){
   r("host",'armed=true;armingQuestion=null;dispatch','armed=true;armingQuestion=null;stopListeningIndicator();dispatch');
   r("host",'if(kind==="state"){status.textContent=String(value);return;}',`if(kind==="state"){
     if(id!==actualListenRequest)return;
-    if(value==="STARTING"){micPhase("preparing","Pregătesc microfonul");status.textContent="Pregătesc microfonul";}
-    else if(value==="LISTENING"){
-      const prompt=state.phase==="confirm"?"Spune da sau nu":state.phase==="await-host"?"Spune următoarea sau repetă":"Spune A, B sau C";
+    if(value==="STARTING"&&actualMicStage==="preparing"){micPhase("preparing","Pregătesc microfonul");status.textContent="Pregătesc microfonul";}
+    else if(value==="LISTENING"&&actualMicStage==="preparing"){
+      actualMicStage="listening";const prompt=state.phase==="confirm"?"Spune da sau nu":state.phase==="await-host"?"Spune următoarea sau repetă":"Spune A, B sau C";
       micPhase("listening",prompt);status.textContent="Te ascult · "+prompt;log("mic-ready-ms",Math.round(performance.now()-listenStarted));
-    }else if(value==="PROCESSING"){micPhase("processing","Analizez răspunsul");status.textContent="Procesez răspunsul";log("capture-end-ms",Math.round(performance.now()-listenStarted));}
+    }else if(value==="PROCESSING"&&actualMicStage!=="processing"){actualMicStage="processing";micPhase("processing","Analizez răspunsul");status.textContent="Procesez răspunsul";log("capture-end-ms",Math.round(performance.now()-listenStarted));}
     return;
   }`);
   r("host",'if(kind==="error"){\n    log','if(kind==="error"){\n    if(id!==actualListenRequest)return;stopListeningIndicator("Microfon oprit · "+String(value));\n    log');
