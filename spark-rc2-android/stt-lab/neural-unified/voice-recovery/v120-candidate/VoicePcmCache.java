@@ -71,7 +71,7 @@ public final class VoicePcmCache {
         }catch(IOException|RuntimeException e){return false;}finally{if(stage!=null)stage.delete();}
     }}
     private boolean trim(long incoming,File dest)throws IOException{
-        File[] entries=root.listFiles();if(entries==null)return false;
+        File[] entries=root.getCanonicalFile().listFiles();if(entries==null)return false;
         List<File> owned=new ArrayList<>();long bytes=0;
         for(File f:entries){if(f.getName().matches("\\.part-[a-f0-9-]{36}")&&f.equals(safe(f.getName()))){f.delete();continue;}
             if(!f.getName().matches("[a-f0-9]{64}\\.pcm")||!f.equals(safe(f.getName()))||!f.isFile())continue;
