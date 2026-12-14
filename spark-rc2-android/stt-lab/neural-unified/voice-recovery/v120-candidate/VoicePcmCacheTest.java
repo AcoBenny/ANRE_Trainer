@@ -23,7 +23,10 @@ public final class VoicePcmCacheTest {
             try(RandomAccessFile r=new RandomAccessFile(new File(root,b+".pcm"),"rw")){r.setLength(80);}check(cache.get(b,c)==null);
             check(new VoicePcmCache(root,10).get(d,c)==null);check(!new VoicePcmCache(root,10).put(a,24000,pcm,c));
             File temp=new File(root,".part-12345678-1234-1234-1234-123456789012");Files.write(temp.toPath(),new byte[]{1});check(cache.put(a,24000,pcm,c)&&!temp.exists());
-            check(Arrays.stream(root.list()).noneMatch(y->y.startsWith(".part-")));System.out.println("VOICE_PCM_CACHE="+n+"/"+n+" PASS");
+            check(Arrays.stream(root.list()).noneMatch(y->y.startsWith(".part-")));
+            File aliased=new File(dir.toFile(),"alias");Files.createSymbolicLink(aliased.toPath(),root.toPath());VoicePcmCache aliasCache=new VoicePcmCache(aliased,1024);
+            check(aliasCache.put(b,24000,pcm,c)&&aliasCache.put(d,24000,pcm,c)&&aliasCache.put(a,24000,pcm,c));
+            check(Arrays.stream(root.listFiles()).filter(y->y.getName().endsWith(".pcm")).mapToLong(File::length).sum()<=1024);System.out.println("VOICE_PCM_CACHE="+n+"/"+n+" PASS");
         }finally{try(java.util.stream.Stream<Path> paths=Files.walk(dir)){for(Path p:(Iterable<Path>)paths.sorted(Comparator.reverseOrder())::iterator)Files.deleteIfExists(p);}}
     }
     static int HEADER_FOR_TEST(){return 76;}
