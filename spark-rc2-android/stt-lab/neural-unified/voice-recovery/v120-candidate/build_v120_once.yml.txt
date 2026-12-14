@@ -9,7 +9,6 @@ on:
       - '.github/workflows/anre-v120-once.yml'
 permissions:
   contents: read
-  actions: read
 jobs:
   qualify:
     if: github.event.head_commit.message == 'SPARK v120 authorized single instant voice build'
@@ -24,9 +23,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Verify authorized parent and recover exact v119 artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify authorized parent and recover exact retained v119 build input
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^)" = "$APPROVED_PARENT"
@@ -34,25 +31,7 @@ jobs:
           QROOT="$RUNNER_TEMP/spark-v120"
           mkdir "$QROOT"
           echo "QROOT=$QROOT" >> "$GITHUB_ENV"
-          curl -fsSL --connect-timeout 20 --max-time 180 --proto '=https' --proto-redir '=https' \
-            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
-            https://api.github.com/repos/AcoBenny/ANRE_Trainer/actions/artifacts/16671567863/zip \
-            -o "$QROOT/v119.zip"
-          unset GH_TOKEN
-          test "$(stat -c %s "$QROOT/v119.zip")" = 38709598
-          printf '%s  %s\n' d020c5f7e23d86bfe1b4f7dd844ea246dcf0b6f73ad9069936ae32ab925dc6d1 "$QROOT/v119.zip" | sha256sum -c -
-          python3 - "$QROOT" <<'PY'
-          import hashlib,sys,zipfile
-          from pathlib import Path
-          q=Path(sys.argv[1])
-          with zipfile.ZipFile(q/'v119.zip') as z:
-              assert len(z.namelist())==len(set(z.namelist())) and z.testzip() is None
-              names=[n for n in z.namelist() if Path(n).name=='SPARK-v119-voice-setup.apk']
-              assert len(names)==1
-              data=z.read(names[0])
-              assert len(data)==38702411 and hashlib.sha256(data).hexdigest()=='e1d7d7739479d53754858a5ac2770be4943658de410aa4e4f9e47f67e6d44dad'
-              (q/'v119.apk').write_bytes(data)
-          PY
+          python3 "$REC/v120-candidate/recover_build_input.py" "$REC/v120-candidate/SPARK-v119-build-input.zip" "$QROOT/v119.apk"
       - name: Generate overlay and verify exact browser-tested inputs
         run: |
           set -euo pipefail
